@@ -282,7 +282,7 @@ const currentYear = new Date().getFullYear();
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 60px;
+        height: 64px;
         gap: 1rem;
       }
       .nav-logo {
@@ -295,8 +295,13 @@ const currentYear = new Date().getFullYear();
         white-space: nowrap;
       }
       .nav-logo img {
-        height: 34px;
+        height: 48px;
         width: auto;
+      }
+      @media (max-width: 640px) {
+        .nav-logo img {
+          height: 40px;
+        }
       }
 
       /* Dark mode me white-logo dikhega, light mode me normal logo */
@@ -599,15 +604,15 @@ const currentYear = new Date().getFullYear();
           <Image
             src={logo}
             alt="Laptops Special"
-            width={178}
-            height={34}
+            width={251}
+            height={48}
             class="logo-light"
           />
           <Image
             src={whiteLogo}
             alt="Laptops Special"
-            width={178}
-            height={34}
+            width={251}
+            height={48}
             class="logo-dark"
           />
         </a>
