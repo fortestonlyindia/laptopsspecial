@@ -302,7 +302,7 @@ function formatDate(d: string) {
                                         <span class="meta-dot" />
                                     )}
                                     {post.readTime && (
-                                        <span>{post.readTime}</span>
+                                        <span>{String(post.readTime).includes("min") ? post.readTime : `${post.readTime} min read`}</span>
                                     )}
                                 </div>
                                 <span class="read-more">Read article →</span>

@@ -1,5 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import Base from "@layouts/Base.astro";
+import deskHardware from "@assets/desk-hardware.jpg";
+import displayStudio from "@assets/display-studio.jpg";
 
 const siteUrl = "https://laptopsspecial.com/";
 const pageUrl = siteUrl;
@@ -668,6 +671,47 @@ const faqSchema = {
       color: var(--text2);
       line-height: 1.6;
     }
+    .visual-showcase {
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 720px) {
+      .visual-showcase {
+        grid-template-columns: 1fr;
+      }
+    }
+    .showcase-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .showcase-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+    }
+    .showcase-body {
+      padding: 1rem 1.25rem;
+    }
+    .showcase-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .showcase-desc {
+      font-size: 0.82rem;
+      color: var(--text2);
+      line-height: 1.55;
+    }
     .faq-list {
       display: flex;
       flex-direction: column;
@@ -780,6 +824,42 @@ const faqSchema = {
         </a>
       ))
     }
+  </div>
+
+  <!-- VISUAL SHOWCASE -->
+  <div class="visual-showcase">
+    <div class="showcase-card">
+      <Image
+        src={deskHardware}
+        alt="Laptop, mechanical keyboard, and wireless mouse on a dark desk setup"
+        width={640}
+        height={360}
+        class="showcase-img"
+      />
+      <div class="showcase-body">
+        <div class="showcase-title">Built for Laptops &amp; Desktop Peripherals</div>
+        <div class="showcase-desc">
+          Test built-in laptop keyboards, mechanical boards, high-Hz mice, and
+          trackpads side by side with zero software installs.
+        </div>
+      </div>
+    </div>
+    <div class="showcase-card">
+      <Image
+        src={displayStudio}
+        alt="Laptop display and external monitor showing calibration patterns"
+        width={640}
+        height={360}
+        class="showcase-img"
+      />
+      <div class="showcase-body">
+        <div class="showcase-title">Display &amp; Panel Diagnostics</div>
+        <div class="showcase-desc">
+          Verify true monitor refresh rates, spot backlight bleed, and check
+          for dead or stuck pixels on any screen.
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- QUICK DIAGNOSIS — turns "here are 3 tools" into "we'll help you diagnose the problem" -->

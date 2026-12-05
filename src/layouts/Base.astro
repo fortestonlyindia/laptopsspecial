@@ -295,7 +295,7 @@ const currentYear = new Date().getFullYear();
         white-space: nowrap;
       }
       .nav-logo img {
-        height: 60px;
+        height: 34px;
         width: auto;
       }
 
@@ -504,8 +504,13 @@ const currentYear = new Date().getFullYear();
         transform: translateY(0);
         pointer-events: auto;
       }
-      #back-to-top:hover {
-        opacity: 0.85;
+      @media (max-width: 768px) {
+        #back-to-top {
+          bottom: 3.5rem;
+          right: 1rem;
+          width: 38px;
+          height: 38px;
+        }
       }
       footer {
         margin-top: auto;
@@ -594,15 +599,15 @@ const currentYear = new Date().getFullYear();
           <Image
             src={logo}
             alt="Laptops Special"
-            width={40}
-            height={40}
+            width={178}
+            height={34}
             class="logo-light"
           />
           <Image
             src={whiteLogo}
             alt="Laptops Special"
-            width={40}
-            height={40}
+            width={178}
+            height={34}
             class="logo-dark"
           />
         </a>
