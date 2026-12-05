@@ -254,6 +254,9 @@ const faqSchema = {
       padding: 1.5rem 1.25rem 1rem;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .kb-prompt {
       text-align: center;
@@ -761,24 +764,21 @@ const faqSchema = {
     }
 
     /* ═══════════════════════════════════
-     MOBILE — shrink keyboard to fit
+     RESPONSIVE — scale keyboard to fit container cleanly
   ═══════════════════════════════════ */
+    @media (max-width: 1120px) {
+      .keyboard-shell {
+        zoom: 0.84;
+      }
+    }
     @media (max-width: 900px) {
       .keyboard-shell {
-        transform: scale(0.62);
-        transform-origin: top left;
-      }
-      .kb-area {
-        min-height: 260px;
+        zoom: 0.64;
       }
     }
     @media (max-width: 540px) {
       .keyboard-shell {
-        transform: scale(0.45);
-        transform-origin: top left;
-      }
-      .kb-area {
-        min-height: 200px;
+        zoom: 0.44;
       }
     }
     .confidence-badge {
@@ -1141,10 +1141,10 @@ const faqSchema = {
                 <div class="k" data-code="KeyO">O</div>
                 <div class="k" data-code="KeyP">P</div>
                 <div class="k" data-code="BracketLeft">
-                  <span class="sym">{}<span class="ch">[</span> </span>
-                  <div class="k" data-code="BracketRight">
-                    <span class="sym"></span>
-                  </div><span class="ch">]</span>
+                  <span class="sym">&#123;</span><span class="ch">[</span>
+                </div>
+                <div class="k" data-code="BracketRight">
+                  <span class="sym">&#125;</span><span class="ch">]</span>
                 </div>
                 <div class="k w-150" data-code="Backslash">
                   <span class="sym">|</span><span class="ch">\</span>

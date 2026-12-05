@@ -11,61 +11,87 @@ const seoDescription =
 
 const tools = [
   {
-    icon: "⌨️",
+    id: "keyboard",
     name: "Keyboard Tester",
     url: "/tools/keyboard-latency-tester/",
     color: "#00d4ff",
     badge: "Full 104-Key Test",
     description:
-      "Test every key on your full-size keyboard including numpad, arrows, and function keys. Measures fastest key response live in your browser.",
+      "Test every key on your full-size keyboard including numpad, arrows, and function keys. Measures key response live in your browser.",
     tags: ["Latency test", "Key response", "104-key layout"],
-    cta: "Test Keyboard Debounce & Latency",
+    cta: "Test Keyboard",
   },
   {
-    icon: "🖱",
+    id: "mouse",
     name: "Mouse Rate Test",
     url: "/tools/mouse-rate-test/",
     color: "#a78bfa",
     badge: "Up to 8000Hz",
     description:
-      "Check your mouse's browser-observed polling rate, click latency, jitter, and movement speed. Includes a live heatmap and CPS counter, with JSON/CSV export for deeper analysis.",
+      "Check your mouse's browser-observed polling rate, click latency, jitter, and movement speed with a live heatmap and JSON/CSV export.",
     tags: ["Polling rate", "Jitter", "Click latency"],
-    cta: "Test Mouse Polling & Latency",
+    cta: "Test Mouse",
   },
   {
-    icon: "🖥️",
+    id: "monitor",
     name: "Monitor Refresh Rate Test",
     url: "/tools/monitor-refresh-rate-test/",
     color: "#f59e0b",
     badge: "Live Hz + Grade",
     description:
-      "Measure your screen's browser-observed refresh rate and frame consistency with a stability grade. Includes a motion clarity test and a VRR/G-Sync simulator to see the difference.",
+      "Measure your display's actual refresh rate and frame consistency with a stability grade, motion clarity test, and VRR simulator.",
     tags: ["Refresh rate", "Frame timing", "VRR simulator"],
-    cta: "Test Monitor Refresh Rate",
+    cta: "Test Monitor",
   },
   {
-    icon: "🟦",
+    id: "screen",
     name: "Screen Test",
     url: "/tools/screen-test/",
     color: "#2dd4bf",
     badge: "Dead Pixel + Color",
     description:
-      "Check for dead/stuck pixels, backlight bleed, color accuracy, motion blur, and text sharpness — plus a one-click Full Screen Health Check that runs the full sequence automatically.",
+      "Check for dead or stuck pixels, backlight bleed, color accuracy, motion blur, and text sharpness with a one-click Full Health Check.",
     tags: ["Dead pixel", "Backlight bleed", "Color accuracy"],
-    cta: "Check for Dead Pixels",
+    cta: "Check Screen",
   },
   {
-    icon: "🎙️",
-    name: "Webcam/Mic/Speaker Test",
+    id: "webcam",
+    name: "Webcam, Mic & Speaker Test",
     url: "/tools/webcam-mic-speaker-test/",
     color: "#f472b6",
     badge: "Live FPS + Audio",
     description:
-      "Check your webcam's live FPS, light and focus, mic waveform with clipping detection, and a full left/right speaker channel test — all in one place.",
+      "Check your webcam's live FPS and focus, mic waveform with clipping detection, and left/right speaker channel routing in one place.",
     tags: ["Webcam FPS", "Mic test", "Speaker test"],
-    cta: "Test Webcam, Mic & Speakers",
+    cta: "Test Audio & Video",
+  },
+  {
+    id: "cleaner",
+    name: "Image Metadata Cleaner",
+    url: "/tools/image-metadata-cleaner/",
+    color: "#38bdf8",
+    badge: "Privacy + EXIF",
+    description:
+      "Inspect and strip hidden EXIF, GPS location, and camera metadata from photos locally in your browser before sharing them online.",
+    tags: ["Strip EXIF", "GPS removal", "Batch clean"],
+    cta: "Clean Images",
   },
 ];
+
+const toolIcons: Record<string, string> = {
+  keyboard:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>',
+  mouse:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>',
+  monitor:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+  screen:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><circle cx="12" cy="11" r="2"/></svg>',
+  webcam:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+  cleaner:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+};
 
 // CollectionPage + ItemList schema — @id references point at the real
 // tool pages (each tool page should carry a matching #webapp / #software
@@ -113,9 +139,9 @@ const collectionSchema = {
       },
       {
         "@type": "ListItem",
-        position: 5,
-        url: `${siteUrl}tools/webcam-mic-speaker-test/#webapp`,
-        name: "Webcam/Mic/Speaker Test",
+        position: 6,
+        url: `${siteUrl}tools/image-metadata-cleaner/#webapp`,
+        name: "Image Metadata Cleaner",
       },
     ],
   },
@@ -165,7 +191,7 @@ const faqSchema = {
       name: "Do I need to install anything to use these tools?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. All five tools run entirely in your browser using native web APIs — nothing is installed, and no drivers are required.",
+        text: "No. All six tools run entirely in your browser using native web APIs. Nothing is installed, and no drivers are required.",
       },
     },
     {
@@ -258,12 +284,57 @@ const faqSchema = {
     }
 
     .tool-grid {
-      max-width: 1080px;
+      max-width: 1100px;
       margin: 0 auto;
       padding: 1rem 1.5rem 3rem;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 1.25rem;
+    }
+    @media (max-width: 960px) {
+      .tool-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 620px) {
+      .tool-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+    .hero-cta-primary {
+      background: var(--accent);
+      color: #0a0e1a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.35rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .hero-cta-primary:hover {
+      opacity: 0.88;
+    }
+    .hero-cta-secondary {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 0.65rem 1.35rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .hero-cta-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
     .tool-hub-card {
       background: var(--bg2);
@@ -281,8 +352,13 @@ const faqSchema = {
       transform: translateY(-3px);
     }
     .tool-hub-icon {
-      font-size: 2rem;
-      margin-bottom: 0.75rem;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.9rem;
     }
     .tool-hub-badge {
       display: inline-block;
@@ -618,43 +694,49 @@ const faqSchema = {
   </style>
 
   <div class="hub-hero">
-    <div class="hub-badge">🟢 100% Free — No Signup</div>
+    <div class="hub-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;" aria-hidden="true"></span>
+      100% Free &middot; No Signup
+    </div>
     <h1>Free PC Diagnostic Tools</h1>
     <p>
-      Not just pass/fail testers — these tools measure jitter, stability, and
-      consistency, explain what the numbers actually mean, and are upfront about
-      what a browser can and can't measure. Test your keyboard, mouse, and
-      monitor instantly, no downloads required.
+      Measure keyboard response, mouse polling stability, monitor refresh rate,
+      dead pixels, and audio/video devices directly in your browser. Clear
+      metrics, honest browser limits, zero downloads.
     </p>
-  </div>
-  <div class="trust-strip">
-    <span class="trust-item">🚫 No downloads</span>
-    <span class="trust-item">🔒 Runs locally in your browser</span>
-    <span class="trust-item">⚡ Instant results</span>
-    <span class="trust-item">🆓 100% free, no signup</span>
-  </div>
-
-  <div style="display:flex; justify-content:center; padding: 0 1.5rem 0.5rem;">
-    <div style="margin: 0 auto;">
-      <a
-        href="https://www.producthunt.com/products/laptops-special?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-laptops-special"
-        target="_blank"
-        rel="noopener noreferrer"
-        ><img
-          alt="Laptops Special - Free browser tools to test your keyboard, mouse & monitor | Product Hunt"
-          width="250"
-          height="54"
-          src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1231570&theme=dark&t=1787638786083"
-        /></a
-      >
+    <div class="hero-actions">
+      <a href="#tools" class="hero-cta-primary">Browse All 6 Tools</a>
+      <a href="/full-diagnostic-report/" class="hero-cta-secondary" data-astro-reload>View Full PC Report</a>
     </div>
   </div>
+  <div class="trust-strip">
+    <span class="trust-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 14.14 14.14"/></svg>
+      No downloads
+    </span>
+    <span class="trust-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Runs locally in your browser
+    </span>
+    <span class="trust-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Instant results
+    </span>
+    <span class="trust-item">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+      Free, no account needed
+    </span>
+  </div>
 
-  <div class="tool-grid">
+  <div class="tool-grid" id="tools">
     {
       tools.map((tool) => (
         <a href={tool.url} class="tool-hub-card" data-astro-reload>
-          <div class="tool-hub-icon">{tool.icon}</div>
+          <div
+            class="tool-hub-icon"
+            style={`background: ${tool.color}18; color: ${tool.color}; border: 1px solid ${tool.color}33;`}
+            set:html={toolIcons[tool.id]}
+          />
           <span
             class="tool-hub-badge"
             style={`background: ${tool.color}1A; color: ${tool.color}; border: 1px solid ${tool.color}40;`}
@@ -669,7 +751,7 @@ const faqSchema = {
             ))}
           </div>
           <span class="tool-hub-cta" style={`color: ${tool.color};`}>
-            {tool.cta} →
+            {tool.cta} <span aria-hidden="true">&rarr;</span>
           </span>
         </a>
       ))
@@ -688,40 +770,33 @@ const faqSchema = {
     <div class="diagnosis-steps">
       <div class="diag-step">
         <span class="diag-arrow" aria-hidden="true">→</span>
-        <div class="diag-step-icon">🎯</div>
         <div class="diag-step-num">1</div>
         <div class="diag-step-title">Choose Your Device</div>
         <div class="diag-step-desc">
-          Keyboard, mouse, or monitor — pick whichever one is acting up.
+          Pick the keyboard, mouse, monitor, screen, or audio/video test you need.
         </div>
       </div>
       <div class="diag-step">
         <span class="diag-arrow" aria-hidden="true">→</span>
-        <div class="diag-step-icon">▶️</div>
         <div class="diag-step-num">2</div>
         <div class="diag-step-title">Run the Test</div>
         <div class="diag-step-desc">
-          Usually done in under 60 seconds. No download, runs right in your
-          browser.
+          Takes under 60 seconds and runs directly in your browser.
         </div>
       </div>
       <div class="diag-step">
         <span class="diag-arrow" aria-hidden="true">→</span>
-        <div class="diag-step-icon">📊</div>
         <div class="diag-step-num">3</div>
         <div class="diag-step-title">Understand the Result</div>
         <div class="diag-step-desc">
-          Every metric is explained — good, needs investigation, or a known
-          browser limitation.
+          See whether a reading is normal, needs a closer look, or reflects a browser limit.
         </div>
       </div>
       <div class="diag-step">
-        <div class="diag-step-icon">🛠️</div>
         <div class="diag-step-num">4</div>
         <div class="diag-step-title">Fix the Problem</div>
         <div class="diag-step-desc">
-          Follow the linked guide to fix a setting, or confirm it's genuinely a
-          hardware issue.
+          Use the linked guide to adjust settings or confirm a hardware fault.
         </div>
       </div>
     </div>
@@ -729,27 +804,27 @@ const faqSchema = {
       <a
         href="/tools/keyboard-latency-tester/"
         class="diag-cta-btn"
-        data-astro-reload>⌨️ Start with Keyboard</a
+        data-astro-reload>Start with Keyboard</a
       >
       <a href="/tools/mouse-rate-test/" class="diag-cta-btn" data-astro-reload
-        >🖱 Start with Mouse</a
+        >Start with Mouse</a
       >
       <a
         href="/tools/monitor-refresh-rate-test/"
         class="diag-cta-btn secondary"
-        data-astro-reload>🖥️ Start with Monitor</a
+        data-astro-reload>Start with Monitor</a
       >
       <a
         href="/tools/screen-test/"
         class="diag-cta-btn secondary"
-        data-astro-reload>🟦 Start with Screen</a
+        data-astro-reload>Start with Screen</a
       >
       <a
         href="/tools/webcam-mic-speaker-test/"
         class="diag-cta-btn secondary"
         data-astro-reload
-        >🎙️ Start with Webcam
-      </a>
+        >Start with Webcam</a
+      >
     </div>
 
     <!-- WHY US — differentiation block, not present before -->
@@ -768,32 +843,32 @@ const faqSchema = {
       <div class="why-grid">
         <div class="why-card">
           <div class="why-card-title">
-            📊 Real statistics, not just averages
+            Real statistics, not just averages
           </div>
           <div class="why-card-desc">
-            Jitter, peak vs average, stability grading, min/max intervals — the
-            numbers that tell you whether a reading is trustworthy.
-          </div>
-        </div>
-        <div class="why-card">
-          <div class="why-card-title">🎯 Honest about browser limits</div>
-          <div class="why-card-desc">
-            We tell you upfront where browser throttling affects a reading,
-            instead of presenting every number as gospel.
+            Jitter, peak vs. average, stability grading, and min/max intervals
+            show whether a reading is actually consistent.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">📤 Exportable results</div>
+          <div class="why-card-title">Clear about browser limits</div>
           <div class="why-card-desc">
-            Download your session as JSON or CSV to compare devices or track
-            changes over time — not locked in a single screen.
+            Each tool notes where OS scheduling or browser throttling affects a
+            reading, instead of presenting every number as raw hardware spec.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">🔒 Nothing leaves your device</div>
+          <div class="why-card-title">Exportable results</div>
           <div class="why-card-desc">
-            Every test runs fully client-side. No signup, no accounts, no data
-            sent anywhere.
+            Download your session as JSON or CSV to compare devices or keep a
+            record over time.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-card-title">Nothing leaves your device</div>
+          <div class="why-card-desc">
+            Every test runs locally in your browser. No accounts, no uploads, no
+            server-side tracking of your input.
           </div>
         </div>
       </div>
@@ -816,47 +891,45 @@ const faqSchema = {
       </p>
       <div class="why-grid">
         <div class="why-card">
-          <div class="why-card-title">⌨️ Keyboard</div>
+          <div class="why-card-title">Keyboard</div>
           <div class="why-card-desc">
-            Physical key → OS → browser event → measured press duration.
+            Physical key &rarr; OS &rarr; browser event &rarr; measured press duration.
             Reliable for comparing keys against each other; not a substitute for
             a hardware scan-rate spec.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">🖱 Mouse</div>
+          <div class="why-card-title">Mouse</div>
           <div class="why-card-desc">
-            Mouse → OS → browser pointer events (using getCoalescedEvents where
-            supported) → statistical analysis. Reliable up to roughly
-            1500–2000Hz in most Chromium browsers; higher rates can be
+            Mouse &rarr; OS &rarr; browser pointer events (using getCoalescedEvents where
+            supported) &rarr; statistical analysis. Reliable up to roughly
+            1500&ndash;2000Hz in most Chromium browsers; higher rates can be
             under-reported.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">🖥️ Monitor</div>
+          <div class="why-card-title">Monitor</div>
           <div class="why-card-desc">
-            Display → requestAnimationFrame → frame-timing analysis. Accurate to
-            roughly ±1–2Hz under normal conditions, with a stability grade to
+            Display &rarr; requestAnimationFrame &rarr; frame-timing analysis. Accurate to
+            roughly &plusmn;1&ndash;2Hz under normal conditions, with a stability grade to
             flag when a reading isn't holding steady.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">🟦 Screen</div>
+          <div class="why-card-title">Screen</div>
           <div class="why-card-desc">
-            Full-screen reference colors and patterns — the same principle used
-            by dedicated dead pixel checkers. A browser can't read back what's
-            physically displayed, so spotting a dead pixel or backlight bleed
-            still needs your own eyes; this tool gives you the cleanest possible
+            Full-screen reference colors and patterns, the same principle used
+            by dedicated dead pixel checkers. Spotting a dead pixel or backlight
+            bleed still needs your own eyes, and this tool gives you a clean
             reference to check against.
           </div>
         </div>
         <div class="why-card">
-          <div class="why-card-title">🎙️ Webcam/Mic/Speaker</div>
+          <div class="why-card-title">Webcam, Mic &amp; Speaker</div>
           <div class="why-card-desc">
-            Camera → MediaStream track settings + live frame timing for FPS. Mic
-            → Web Audio API for relative level, noise floor, and clipping — not
-            a calibrated decibel reading. Speakers → real hard-panned tones per
-            channel, so what you hear is exactly what's being sent.
+            Camera uses MediaStream track settings and live frame timing for FPS.
+            Mic uses the Web Audio API for relative level, noise floor, and
+            clipping. Speakers output hard-panned tones per channel.
           </div>
         </div>
       </div>
@@ -866,7 +939,6 @@ const faqSchema = {
       <h2>Common Problems These Tools Help You Diagnose</h2>
       <div class="info-grid">
         <div class="info-card">
-          <div class="info-card-icon">⌨️</div>
           <div class="info-card-title">Keys not registering or repeating</div>
           <div class="info-card-desc">
             Stuck keys, double inputs, or dead zones on your keyboard? Test
@@ -874,58 +946,51 @@ const faqSchema = {
           </div>
         </div>
         <div class="info-card">
-          <div class="info-card-icon">🖱</div>
           <div class="info-card-title">Cursor feels laggy or inconsistent</div>
           <div class="info-card-desc">
-            Verify your mouse is actually hitting its rated polling rate — many
-            "gaming" mice ship running below spec out of the box.
+            Verify your mouse is actually hitting its rated polling rate. Many
+            gaming mice ship running below spec out of the box.
           </div>
         </div>
         <div class="info-card">
-          <div class="info-card-icon">🖥️</div>
           <div class="info-card-title">
             Monitor not showing full refresh rate
           </div>
           <div class="info-card-desc">
-            A 144Hz monitor plugged in wrong (cable, port, or Windows setting)
+            A 144Hz monitor with the wrong cable, port, or Windows setting
             often silently runs at 60Hz. Confirm what you're actually getting.
           </div>
         </div>
         <div class="info-card">
-          <div class="info-card-icon">🟦</div>
           <div class="info-card-title">Dead pixels or backlight bleed</div>
           <div class="info-card-desc">
-            Spotted a dark or oddly-colored dot on your screen? Run the full
+            Spotted a dark or oddly colored dot on your screen? Run the full
             color sequence to confirm whether it's a dead pixel, a stuck pixel,
             or just glare.
           </div>
         </div>
         <div class="info-card">
-          <div class="info-card-icon">🎙️</div>
           <div class="info-card-title">Webcam, mic, or speaker acting up</div>
           <div class="info-card-desc">
-            Blurry video calls, a mic that sounds distorted, or audio playing
-            from the wrong speaker — check FPS, clipping, and channel routing
-            before assuming the hardware is faulty.
+            Blurry video calls, a distorted mic, or audio playing from the wrong
+            speaker? Check FPS, clipping, and channel routing first.
           </div>
         </div>
         <div class="info-card">
-          <div class="info-card-icon">🛒</div>
           <div class="info-card-title">Buying a used or refurbished PC</div>
           <div class="info-card-desc">
-            Before buying secondhand hardware, run a full check on the keyboard,
-            mouse, display, and webcam — takes under a minute per device.
+            Before buying secondhand hardware, run a quick check on the keyboard,
+            mouse, display, and webcam in under a minute per device.
           </div>
         </div>
       </div>
 
-      <h2>Why Test Online Instead of Calling a Technician?</h2>
+      <h2>Why Test Online First?</h2>
       <p>
-        Most keyboard, mouse, and monitor issues aren't hardware failures —
-        they're driver conflicts, wrong Windows settings, or a cable running
-        below spec. Testing in-browser first means you skip the diagnostic fee
-        and know exactly what's wrong before spending money on a repair or
-        replacement.
+        Most keyboard, mouse, and monitor issues aren't hardware failures.
+        They're driver conflicts, wrong Windows display settings, or a cable
+        running below spec. Testing in-browser first helps you pinpoint the
+        cause before paying for a repair or replacement.
       </p>
 
       <h2>Want to Understand the Numbers?</h2>
@@ -940,10 +1005,9 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">📖</div>
-          <div class="info-card-title">Keyboard Latency Guide →</div>
+          <div class="info-card-title">Keyboard Latency Guide &rarr;</div>
           <div class="info-card-desc">
-            Scan rate vs polling rate vs system latency, explained with real
+            Scan rate vs. polling rate vs. system latency, explained with real
             formulas and examples.
           </div>
         </a>
@@ -953,8 +1017,7 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">📖</div>
-          <div class="info-card-title">Mouse Polling Rate Guide →</div>
+          <div class="info-card-title">Mouse Polling Rate Guide &rarr;</div>
           <div class="info-card-desc">
             What jitter means, why browsers under-report high-Hz mice, and how
             to read a stability score.
@@ -966,9 +1029,8 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">🔎</div>
           <div class="info-card-title">
-            Backlight Bleed & Dead Pixel Guide →
+            Backlight Bleed &amp; Dead Pixel Guide &rarr;
           </div>
           <div class="info-card-desc">
             Step-by-step method to check any screen for bleed, dead pixels, and
@@ -982,8 +1044,7 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">📖</div>
-          <div class="info-card-title">Monitor Refresh Rate Guide →</div>
+          <div class="info-card-title">Monitor Refresh Rate Guide &rarr;</div>
           <div class="info-card-desc">
             How to confirm your monitor is actually running at its rated Hz, and
             what the stability grade means.
@@ -996,11 +1057,10 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">🎙️</div>
-          <div class="info-card-title">Webcam/Mic/Speaker Guide →</div>
+          <div class="info-card-title">Webcam/Mic/Speaker Guide &rarr;</div>
           <div class="info-card-desc">
             What FPS, light level, noise floor, and clipping actually mean, and
-            how to fix the most common camera/mic/speaker problems.
+            how to fix common camera, mic, and speaker issues.
           </div>
         </a>
 
@@ -1010,11 +1070,10 @@ const faqSchema = {
           style="text-decoration:none;"
           data-astro-reload
         >
-          <div class="info-card-icon">🔬</div>
-          <div class="info-card-title">Full Testing Methodology →</div>
+          <div class="info-card-title">Full Testing Methodology &rarr;</div>
           <div class="info-card-desc">
-            How requestAnimationFrame, Pointer Events, and coalesced events work
-            — and exactly where browser-based testing hits its limits.
+            How requestAnimationFrame, Pointer Events, and coalesced events work,
+            and where browser-based testing hits its limits.
           </div>
         </a>
       </div>
@@ -1070,7 +1129,7 @@ const faqSchema = {
             Do I need to install anything to use these tools?
           </div>
           <div class="faq-a">
-            No. All five tools run entirely in your browser using native web
+            No. All six tools run entirely in your browser using native web
             APIs — nothing is installed, and no drivers are required.
           </div>
         </div>

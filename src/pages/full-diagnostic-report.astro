@@ -10,7 +10,7 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
   canonical={pageUrl}
   noWebAppSchema={true}
 >
-  <style>
+  <style is:global>
     .report-wrap {
       max-width: 800px;
       margin: 0 auto;
@@ -416,8 +416,32 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
             : "#ef4444";
       }
       function statusIcon(status: string): string {
-        return status === "good" ? "🟢" : status === "check" ? "🟡" : "🔴";
+        const c = statusColor(status);
+        return `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};vertical-align:middle;margin-right:4px;" aria-hidden="true"></span>`;
       }
+
+      const svgIcon = (path: string) =>
+        `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex-shrink:0;" aria-hidden="true">${path}</svg>`;
+
+      const icons = {
+        keyboard: svgIcon('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>'),
+        mouse: svgIcon('<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>'),
+        monitor: svgIcon('<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'),
+        screen: svgIcon('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/>'),
+        webcam: svgIcon('<path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+        mic: svgIcon('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>'),
+        chart: svgIcon('<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>'),
+        list: svgIcon('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+        search: svgIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+        check: svgIcon('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>'),
+        bulb: svgIcon('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>'),
+        cpu: svgIcon('<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/>'),
+        book: svgIcon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'),
+        info: svgIcon('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'),
+        download: svgIcon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>'),
+        printer: svgIcon('<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'),
+        refresh: svgIcon('<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>'),
+      };
 
       // NOTE: webcam + mic results are produced by
       // /tools/webcam-mic-speaker-test/ and stored under ls_diag_webcam / ls_diag_mic.
@@ -428,24 +452,24 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
       > = {
         keyboard: {
           name: "Keyboard",
-          icon: "⌨️",
+          icon: icons.keyboard,
           url: "/tools/keyboard-latency-tester/",
         },
-        mouse: { name: "Mouse", icon: "🖱", url: "/tools/mouse-rate-test/" },
+        mouse: { name: "Mouse", icon: icons.mouse, url: "/tools/mouse-rate-test/" },
         monitor: {
           name: "Monitor",
-          icon: "🖥️",
+          icon: icons.monitor,
           url: "/tools/monitor-refresh-rate-test/",
         },
-        screen: { name: "Screen", icon: "🖼️", url: "/tools/screen-test/" },
+        screen: { name: "Screen", icon: icons.screen, url: "/tools/screen-test/" },
         webcam: {
           name: "Webcam",
-          icon: "📷",
+          icon: icons.webcam,
           url: "/tools/webcam-mic-speaker-test/",
         },
         mic: {
           name: "Microphone",
-          icon: "🎤",
+          icon: icons.mic,
           url: "/tools/webcam-mic-speaker-test/",
         },
       };
@@ -488,11 +512,11 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
                         <h1>No Test Results Yet</h1>
                         <p>Run any of the diagnostic tools and your results will automatically appear here. Test all six for a complete PC health report.</p>
                         <div class="empty-links">
-                            <a href="/tools/keyboard-latency-tester/" data-astro-reload>⌨️ Keyboard Tester</a>
-                            <a href="/tools/mouse-rate-test/" data-astro-reload>🖱 Mouse Rate Test</a>
-                            <a href="/tools/monitor-refresh-rate-test/" data-astro-reload>🖥️ Monitor Test</a>
-                            <a href="/tools/screen-test/" data-astro-reload>🖼️ Screen Test</a>
-                            <a href="/tools/webcam-mic-speaker-test/" data-astro-reload>📷 Webcam/Mic/Speaker Test</a>
+                            <a href="/tools/keyboard-latency-tester/" data-astro-reload>${icons.keyboard} Keyboard Tester</a>
+                            <a href="/tools/mouse-rate-test/" data-astro-reload>${icons.mouse} Mouse Rate Test</a>
+                            <a href="/tools/monitor-refresh-rate-test/" data-astro-reload>${icons.monitor} Monitor Test</a>
+                            <a href="/tools/screen-test/" data-astro-reload>${icons.screen} Screen Test</a>
+                            <a href="/tools/webcam-mic-speaker-test/" data-astro-reload>${icons.webcam} Webcam/Mic/Speaker Test</a>
                         </div>
                     </div>
                 `;
@@ -624,27 +648,27 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
                     </div>
                 </div>
                 <div class="report-section">
-                    <h2>📊 Component Breakdown</h2>
+                    <h2>${icons.chart} Component Breakdown</h2>
                     <div class="tool-cards-grid">${toolCardsHtml}</div>
                 </div>
                 <div class="report-section">
-                    <h2>📋 Full Test Results</h2>
+                    <h2>${icons.list} Full Test Results</h2>
                     <table class="result-table">
                         <thead><tr><th>Test</th><th>Result</th><th>Status</th></tr></thead>
                         <tbody>${tableRows}</tbody>
                     </table>
                 </div>
                 <div class="report-section">
-                    <h2>🔍 Findings</h2>
+                    <h2>${icons.search} Findings</h2>
                     ${findings}
                     ${missingNote}
                 </div>
                 <div class="report-section">
-                    <h2>✅ Recommendation</h2>
-                    <div class="finding-item"><span class="fi-icon">💡</span><span>${recommendation}</span></div>
+                    <h2>${icons.check} Recommendation</h2>
+                    <div class="finding-item"><span class="fi-icon">${icons.bulb}</span><span>${recommendation}</span></div>
                 </div>
                 <div class="report-section">
-                    <h2>💻 Testing Environment</h2>
+                    <h2>${icons.cpu} Testing Environment</h2>
                     <div class="sysinfo-grid">
                         <div class="sysinfo-item"><div class="sysinfo-label">Screen Resolution</div><div class="sysinfo-val">${screenRes}</div></div>
                         <div class="sysinfo-item"><div class="sysinfo-label">Platform</div><div class="sysinfo-val">${platform}</div></div>
@@ -653,13 +677,13 @@ const pageUrl = "https://laptopsspecial.com/full-diagnostic-report/";
                     </div>
                 </div>
                 <div class="report-section">
-                    <h2>📖 Methodology &amp; Limitations</h2>
-                    <div class="finding-item"><span class="fi-icon">ℹ️</span><span>All results are browser-observed measurements, not direct hardware readings. See the <a href="/how-accurate-are-these-tests/" target="_blank" rel="noopener" data-astro-reload style="color:var(--accent);">full testing methodology</a> for what each test can and can't measure.</span></div>
+                    <h2>${icons.book} Methodology &amp; Limitations</h2>
+                    <div class="finding-item"><span class="fi-icon">${icons.info}</span><span>All results are browser-observed measurements, not direct hardware readings. See the <a href="/how-accurate-are-these-tests/" target="_blank" rel="noopener" data-astro-reload style="color:var(--accent);">full testing methodology</a> for what each test can and can't measure.</span></div>
                 </div>
                 <div class="report-actions">
-                    <button id="btn-download-pdf">📄 Download PDF</button>
-                    <button id="btn-print" class="secondary">🖨️ Print Report</button>
-                    <button id="btn-run-again" class="secondary">🔄 Run Tests Again</button>
+                    <button id="btn-download-pdf">${icons.download} Download PDF</button>
+                    <button id="btn-print" class="secondary">${icons.printer} Print Report</button>
+                    <button id="btn-run-again" class="secondary">${icons.refresh} Run Tests Again</button>
                 </div>
             `;
 

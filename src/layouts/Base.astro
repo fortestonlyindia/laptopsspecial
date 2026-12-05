@@ -242,6 +242,7 @@ const currentYear = new Date().getFullYear();
       html {
         scroll-behavior: smooth;
         overflow-y: scroll;
+        overflow-x: hidden;
       }
 
       body {
@@ -251,6 +252,7 @@ const currentYear = new Date().getFullYear();
         min-height: 100vh;
         display: flex;
         flex-direction: column;
+        overflow-x: hidden;
       }
 
       nav {
@@ -516,7 +518,7 @@ const currentYear = new Date().getFullYear();
       .footer-links {
         display: flex;
         justify-content: center;
-        gap: 1.5rem;
+        gap: 0.65rem 1.2rem;
         flex-wrap: wrap;
         margin-bottom: 1rem;
       }
@@ -644,7 +646,7 @@ const currentYear = new Date().getFullYear();
                 </li>
                 <li class="dropdown-divider">
                   <a href="/full-diagnostic-report/" data-astro-reload
-                    >🧪 Full Diagnostic Report</a
+                    >Full Diagnostic Report</a
                   >
                 </li>
               </ul>
@@ -658,15 +660,17 @@ const currentYear = new Date().getFullYear();
             id="theme-btn"
             aria-label="Toggle dark and light mode"
           >
-            <span class="icon-moon" aria-hidden="true">🌙</span>
-            <span class="icon-sun" aria-hidden="true">☀️</span>
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
           </button>
           <button
             class="hamburger"
             id="hamburger"
             aria-label="Open navigation menu"
-            aria-expanded="false">☰</button
+            aria-expanded="false"
           >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
         </div>
       </div>
     </nav>
