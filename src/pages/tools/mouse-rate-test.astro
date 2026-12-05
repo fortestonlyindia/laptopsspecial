@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 import { getProductsByPage, urlFor } from "../../lib/sanity";
 
 let products: any[] = [];
@@ -755,13 +756,15 @@ const faqSchema = {
   </style>
 
   <div class="hero">
-    <div class="hero-badge">🟣 Supports up to 8000Hz</div>
+    <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block;" aria-hidden="true"></span> Supports up to 8000Hz</div>
     <h1>Mouse <span>Rate Test</span></h1>
     <p>
       Check polling rate up to 8000Hz, click latency, heatmap, and detailed
       metrics — optimised for high-frequency gaming mice.
     </p>
   </div>
+
+  <DiagnosticFlow current="mouse" />
 
   <!-- STATS -->
   <div class="stats-row" aria-label="Mouse test statistics">

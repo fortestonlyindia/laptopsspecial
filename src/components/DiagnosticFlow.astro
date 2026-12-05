@@ -1,0 +1,139 @@
+---
+export interface Props {
+  current: "keyboard" | "mouse" | "monitor" | "screen" | "webcam" | "cleaner";
+}
+
+const { current } = Astro.props;
+
+const steps = [
+  { id: "keyboard", label: "Keyboard", url: "/tools/keyboard-latency-tester/", storageKey: "ls_diag_keyboard" },
+  { id: "mouse", label: "Mouse", url: "/tools/mouse-rate-test/", storageKey: "ls_diag_mouse" },
+  { id: "monitor", label: "Monitor", url: "/tools/monitor-refresh-rate-test/", storageKey: "ls_diag_monitor" },
+  { id: "screen", label: "Screen", url: "/tools/screen-test/", storageKey: "ls_diag_screen" },
+  { id: "webcam", label: "Audio & Video", url: "/tools/webcam-mic-speaker-test/", storageKey: "ls_diag_webcam" },
+];
+
+const currentIdx = steps.findIndex((s) => s.id === current);
+const nextStep =
+  currentIdx >= 0 && currentIdx < steps.length - 1
+    ? steps[currentIdx + 1]
+    : { label: "Full PC Report", url: "/full-diagnostic-report/" };
+---
+
+<div class="diag-flow-wrap" aria-label="Full PC diagnostic progress">
+  <div class="diag-flow-inner">
+    <div class="diag-flow-steps">
+      {
+        steps.map((step, i) => (
+          <a
+            href={step.url}
+            class={`diag-flow-step ${step.id === current ? "is-current" : ""}`}
+            data-diag-key={step.storageKey}
+            data-astro-reload
+          >
+            <span class="diag-flow-num">{i + 1}</span>
+            <span>{step.label}</span>
+          </a>
+        ))
+      }
+      <a
+        href="/full-diagnostic-report/"
+        class="diag-flow-step is-report"
+        data-astro-reload
+      >
+        <span>Full Report</span>
+      </a>
+    </div>
+    <a href={nextStep.url} class="diag-flow-next" data-astro-reload>
+      Next: {nextStep.label} <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .diag-flow-wrap {
+    max-width: 1200px;
+    margin: 0 auto 1rem;
+    padding: 0 1rem;
+  }
+  .diag-flow-inner {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .diag-flow-steps {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .diag-flow-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.65rem;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .diag-flow-step:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .diag-flow-step.is-current {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0, 212, 255, 0.08);
+  }
+  [data-theme="light"] .diag-flow-step.is-current {
+    background: rgba(2, 132, 199, 0.08);
+  }
+  .diag-flow-step.is-done {
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #22c55e;
+  }
+  .diag-flow-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    opacity: 0.8;
+  }
+  .diag-flow-next {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 0.3rem 0.5rem;
+  }
+  .diag-flow-next:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLElement>("[data-diag-key]").forEach((el) => {
+      const key = el.dataset.diagKey;
+      if (!key) return;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && Date.now() - parsed.timestamp <= 24 * 60 * 60 * 1000) {
+          el.classList.add("is-done");
+        }
+      } catch (e) {}
+    });
+  });
+</script>

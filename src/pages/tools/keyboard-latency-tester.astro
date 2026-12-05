@@ -1,6 +1,7 @@
 ---
 import { getProductsByPage, urlFor } from "../../lib/sanity";
 import Base from "@layouts/Base.astro";
+import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 
 let products: any[] = [];
 try {
@@ -929,13 +930,15 @@ const faqSchema = {
   </style>
   <!-- HERO -->
   <div class="hero">
-    <div class="hero-badge">🟢 Free Online Tool</div>
+    <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block;" aria-hidden="true"></span> Free Online Tool</div>
     <h1>Full <span>Keyboard Tester</span></h1>
     <p>
       Test all 104 keys including numpad, arrows, navigation cluster and
       function keys — instantly in your browser.
     </p>
   </div>
+
+  <DiagnosticFlow current="keyboard" />
 
   <!-- STATS -->
   <div class="stats-row" aria-label="Test statistics">

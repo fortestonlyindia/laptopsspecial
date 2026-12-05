@@ -2,8 +2,8 @@
 import Base from '@layouts/Base.astro';
 ---
 <Base
-  title="About Us — Laptops Special"
-  description="Learn about Laptops Special — free online tools for keyboard and mouse testing, helping gamers and tech users benchmark their peripherals."
+  title="About — Laptops Special"
+  description="Learn about Laptops Special, built by Manoj Mharana — free browser-based diagnostic tools for keyboards, mice, monitors, screens, webcams, and audio."
   canonical="https://laptopsspecial.com/about/"
 >
 <style>
@@ -31,7 +31,17 @@ import Base from '@layouts/Base.astro';
 
   .values-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
   .value-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
-  .value-icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .value-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(0, 212, 255, 0.1);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.65rem;
+  }
   .value-title { font-size: 0.875rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
   .value-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
 
@@ -48,7 +58,18 @@ import Base from '@layouts/Base.astro';
     transition: border-color 0.2s;
   }
   .tool-item:hover { border-color: rgba(0,212,255,0.3); }
-  .tool-item-icon { font-size: 1.5rem; }
+  .tool-item-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
   .tool-item-info {}
   .tool-item-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
   .tool-item-desc { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
@@ -79,71 +100,109 @@ import Base from '@layouts/Base.astro';
 
 <div class="page-hero">
   <div class="page-eyebrow">About Laptops Special</div>
-  <h1>Free Tools for Keyboard & Mouse Testing</h1>
-  <p>We build fast, accurate, browser-based diagnostic tools for gamers, developers, and everyday tech users — completely free, no downloads, no signups.</p>
+  <h1>Browser-Based PC Hardware Diagnostics</h1>
+  <p>Fast, transparent diagnostic tools for keyboards, mice, displays, webcams, and audio — running locally in your browser with zero downloads or signups.</p>
 </div>
 
 <div class="content-wrap">
   <div class="section">
-    <h2>Who We Are</h2>
-    <p>Laptops Special is a free online tools platform focused on PC peripheral diagnostics. We started with a simple mission: give everyone access to accurate hardware testing tools without needing to install software or create accounts.</p>
-    <p>Our tools are used by casual users who want to check if their keyboard is working correctly, competitive gamers benchmarking their equipment, and tech enthusiasts who just love knowing their numbers.</p>
+    <h2>Why Laptops Special Exists</h2>
+    <p>Laptops Special is built and maintained by <strong>Manoj Mharana</strong>. Most everyday hardware complaints—like a 144Hz monitor silently running at 60Hz, a mouse shipping below its rated polling rate, or a single chattering key—turn out to be cable, port, or OS configuration issues rather than broken hardware.</p>
+    <p>Instead of asking users to install heavy desktop utilities or create an account just to check a key or screen, every tool here uses standard browser APIs (<code>performance.now()</code>, <code>PointerEvent.getCoalescedEvents()</code>, <code>requestAnimationFrame()</code>, and the Web Audio/MediaDevices APIs) so you get clear numbers and honest context about browser measurement limits.</p>
   </div>
 
   <div class="section">
-    <h2>Our Values</h2>
+    <h2>Core Principles</h2>
     <div class="values-grid">
       <div class="value-card">
-        <div class="value-icon">🆓</div>
+        <div class="value-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+        </div>
         <div class="value-title">Always Free</div>
-        <div class="value-desc">Every tool on this site is free to use, forever. No paywalls, no premium plans.</div>
+        <div class="value-desc">Every diagnostic tool is free to use without paywalls or accounts.</div>
       </div>
       <div class="value-card">
-        <div class="value-icon">⚡</div>
-        <div class="value-title">Fast & Accurate</div>
-        <div class="value-desc">We use real-time browser APIs to give you precise measurements, not estimates.</div>
+        <div class="value-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div class="value-title">Transparent Metrics</div>
+        <div class="value-desc">Measures jitter, stability, and intervals while clearly noting browser throttling limits.</div>
       </div>
       <div class="value-card">
-        <div class="value-icon">🔒</div>
+        <div class="value-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
         <div class="value-title">Privacy First</div>
-        <div class="value-desc">No data leaves your device. All testing happens locally in your browser.</div>
+        <div class="value-desc">All key presses, audio, camera feeds, and EXIF stripping stay local in your browser.</div>
       </div>
       <div class="value-card">
-        <div class="value-icon">📱</div>
-        <div class="value-title">No Install Needed</div>
-        <div class="value-desc">Open any tool in your browser and start immediately. Works on all modern browsers.</div>
+        <div class="value-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="value-title">Zero Install</div>
+        <div class="value-desc">Open any test in a modern browser and start checking hardware in seconds.</div>
       </div>
     </div>
   </div>
 
   <div class="section">
-    <h2>Our Tools</h2>
+    <h2>All Diagnostic Tools</h2>
     <div class="tools-list">
       <a href="/tools/keyboard-latency-tester/" class="tool-item" data-astro-reload>
-        <div class="tool-item-icon">⌨️</div>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+        </div>
         <div class="tool-item-info">
           <div class="tool-item-name">Keyboard Tester</div>
-          <div class="tool-item-desc">Test key response time, scan rate, polling rate, and identify stuck or broken keys.</div>
+          <div class="tool-item-desc">Full 104-key layout test for response timing, key registration, and stuck keys.</div>
         </div>
       </a>
       <a href="/tools/mouse-rate-test/" class="tool-item" data-astro-reload>
-        <div class="tool-item-icon">🖱</div>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>
+        </div>
         <div class="tool-item-info">
           <div class="tool-item-name">Mouse Rate Test</div>
-          <div class="tool-item-desc">Check mouse polling rate, click latency, movement speed, and generate heatmaps.</div>
+          <div class="tool-item-desc">Check polling rate, click latency, jitter, movement speed, and export CSV/JSON.</div>
+        </div>
+      </a>
+      <a href="/tools/monitor-refresh-rate-test/" class="tool-item" data-astro-reload>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="tool-item-info">
+          <div class="tool-item-name">Monitor Refresh Rate Test</div>
+          <div class="tool-item-desc">Verify real Hz, frame consistency, motion clarity, and VRR behavior.</div>
+        </div>
+      </a>
+      <a href="/tools/screen-test/" class="tool-item" data-astro-reload>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><circle cx="12" cy="11" r="2"/></svg>
+        </div>
+        <div class="tool-item-info">
+          <div class="tool-item-name">Screen Test</div>
+          <div class="tool-item-desc">Check for dead/stuck pixels, backlight bleed, color uniformity, and text sharpness.</div>
+        </div>
+      </a>
+      <a href="/tools/webcam-mic-speaker-test/" class="tool-item" data-astro-reload>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <div class="tool-item-info">
+          <div class="tool-item-name">Webcam, Mic &amp; Speaker Test</div>
+          <div class="tool-item-desc">Test live camera FPS, microphone waveform &amp; clipping, and left/right speaker channels.</div>
+        </div>
+      </a>
+      <a href="/tools/image-metadata-cleaner/" class="tool-item" data-astro-reload>
+        <div class="tool-item-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="tool-item-info">
+          <div class="tool-item-name">Image Metadata Cleaner</div>
+          <div class="tool-item-desc">Inspect and strip EXIF, GPS, and camera metadata from images locally.</div>
         </div>
       </a>
     </div>
-    <a href="/tools/monitor-refresh-rate-test/" class="tool-item" data-astro-reload>
-      <div class="tool-item-icon">🖥️</div>
-      <div class="tool-item-info">
-        <div class="tool-item-name">Monitor Test</div>
-        <div class="tool-item-desc">Check your real refresh
-        rate, frame consistency, and motion clarity with our free
-        Monitor Refresh Rate Test.</div>
-      </div>
-    </a>
-  </div>
   </div>
 
 

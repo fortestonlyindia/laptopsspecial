@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 import { getProductsByPage, urlFor } from "../../lib/sanity";
 
 let products: any[] = [];
@@ -911,7 +912,7 @@ const webPageSchema = {
   </style>
 
   <div class="hero">
-    <div class="hero-badge">🟠 Live Hz + Grade + VRR Simulator</div>
+    <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block;" aria-hidden="true"></span> Live Hz + Grade + VRR Simulator</div>
     <h1>Monitor <span>Refresh Rate</span> Test</h1>
     <p>
       Check your screen's browser-observed refresh rate, frame consistency and
@@ -919,6 +920,8 @@ const webPageSchema = {
       other tools don't have.
     </p>
   </div>
+
+  <DiagnosticFlow current="monitor" />
 
   <!-- STATS -->
   <div class="stats-row" aria-label="Refresh rate statistics">

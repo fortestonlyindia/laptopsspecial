@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 
 const pageUrl = "https://laptopsspecial.com/tools/webcam-mic-speaker-test/";
 const siteUrl = "https://laptopsspecial.com/";
@@ -551,7 +552,7 @@ const faqSchema = {
   </style>
 
   <div class="hero">
-    <div class="hero-badge">🎙️ Camera + Mic + Speakers</div>
+    <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#f472b6;display:inline-block;" aria-hidden="true"></span> Camera + Mic + Speakers</div>
     <h1>Webcam, Mic <span>&amp; Speaker Test</span></h1>
     <p>
       Check your camera, microphone, and speakers the same way a video call
@@ -565,6 +566,8 @@ const faqSchema = {
       > first, or dive straight into the tests below.
     </p>
   </div>
+
+  <DiagnosticFlow current="webcam" />
 
   <div class="section-wrap">
     <!-- ============ WEBCAM ============ -->

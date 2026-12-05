@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 
 const pageUrl = "https://laptopsspecial.com/tools/screen-test/";
 const siteUrl = "https://laptopsspecial.com/";
@@ -968,7 +969,7 @@ const faqSchema = {
   </style>
 
   <div class="hero">
-    <div class="hero-badge">🟦 Dead Pixel · Color · Motion · Refresh Rate</div>
+    <div class="hero-badge"><span style="width:7px;height:7px;border-radius:50%;background:#2dd4bf;display:inline-block;" aria-hidden="true"></span> Dead Pixel &middot; Color &middot; Motion &middot; Refresh Rate</div>
     <h1>Screen <span>Health Test</span></h1>
     <p>
       Check for dead/stuck pixels, backlight bleed, color accuracy, motion blur
@@ -976,19 +977,21 @@ const faqSchema = {
     </p>
   </div>
 
+  <DiagnosticFlow current="screen" />
+
   <div class="healthcheck-banner">
     <div class="healthcheck-inner">
       <div class="healthcheck-text">
-        <h3>⚡ Full Screen Health Check</h3>
+        <h3>Full Screen Health Check</h3>
         <p>
-          One button runs the complete sequence automatically: Dead Pixel →
-          Colors → Grayscale → Brightness → Contrast → Uniformity → Banding
-          (Gray/Red/Green/Blue) → Gamma → Viewing Angle → Motion → Refresh Rate.
+          One button runs the complete sequence automatically: Dead Pixel &rarr;
+          Colors &rarr; Grayscale &rarr; Brightness &rarr; Contrast &rarr; Uniformity &rarr; Banding
+          (Gray/Red/Green/Blue) &rarr; Gamma &rarr; Viewing Angle &rarr; Motion &rarr; Refresh Rate.
         </p>
       </div>
-      <button class="btn-healthcheck" id="btn-start-healthcheck"
-        >▶ Start Complete Screen Test</button
-      >
+      <button class="btn-healthcheck" id="btn-start-healthcheck">
+        Start Complete Screen Test
+      </button>
     </div>
   </div>
 
