@@ -247,7 +247,7 @@ const faqSchema = {
   <style>
     .hub-hero {
       text-align: center;
-      padding: 3rem 1.5rem 2rem;
+      padding: 2.1rem 1.5rem 1.1rem;
     }
     .hub-badge {
       display: inline-flex;
@@ -466,7 +466,7 @@ const faqSchema = {
       justify-content: center;
       gap: 1.5rem;
       flex-wrap: wrap;
-      padding: 0 1.5rem 2rem;
+      padding: 0 1.5rem 1.25rem;
       max-width: 900px;
       margin: 0 auto;
     }
@@ -678,18 +678,42 @@ const faqSchema = {
       background: var(--bg2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 0.95rem;
+      transition: border-color 0.15s;
+    }
+    .faq-item[open] {
+      border-color: rgba(0, 212, 255, 0.35);
     }
     .faq-q {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 600;
       color: var(--text);
-      margin-bottom: 0.35rem;
+      padding: 0.95rem 1.1rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      user-select: none;
+    }
+    .faq-q::-webkit-details-marker {
+      display: none;
+    }
+    .faq-q::after {
+      content: "+";
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .faq-item[open] .faq-q::after {
+      content: "−";
     }
     .faq-a {
-      font-size: 0.8rem;
+      font-size: 0.81rem;
       color: var(--text2);
       line-height: 1.65;
+      padding: 0 1.1rem 0.95rem;
     }
   </style>
 
@@ -1080,112 +1104,110 @@ const faqSchema = {
 
       <h2>Frequently Asked Questions</h2>
       <div class="faq-list">
-        <div class="faq-item">
-          <div class="faq-q">Is my data uploaded or stored anywhere?</div>
+        <details class="faq-item" open>
+          <summary class="faq-q">Is my data uploaded or stored anywhere?</summary>
           <div class="faq-a">
             No. Every test runs locally in your browser. Key presses, mouse
             movement, and refresh-rate measurements never leave your device or
             get sent to any server.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Why does my 1000Hz mouse show a lower polling rate in the test?
-          </div>
+          </summary>
           <div class="faq-a">
             This is a browser limitation, not a problem with your mouse.
             Browsers typically throttle input event updates to conserve battery
             and CPU, so a 1000Hz mouse may display 60–120Hz in-browser even
             though the hardware is reporting correctly at full rate.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Why is my keyboard stuck at 125Hz even on a gaming keyboard?
-          </div>
+          </summary>
           <div class="faq-a">
             Standard office and budget keyboards are hardware-locked to 125Hz
             regardless of software settings. Only keyboards explicitly marketed
-            with 1000Hz+ polling (common in gaming keyboards) can exceed this —
-            check your keyboard's spec sheet to confirm.
+            with 1000Hz+ polling (common in gaming keyboards) can exceed this.
+            Check your keyboard's spec sheet to confirm.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Are these tests actually accurate, or just an estimate?
-          </div>
+          </summary>
           <div class="faq-a">
             Browser-based tests measure input as it reaches your operating
-            system — through the same path any game or app would receive it.
-            This makes them highly reliable for comparison purposes, though a
-            browser can't bypass OS-level polling limits. For example, most
-            browsers cap visual updates around 60–120Hz, so a 1000Hz mouse may
-            show a lower number even when the hardware itself is working
-            correctly.
+            system, through the same path any game or app would receive it.
+            This makes them reliable for comparison, though a browser can't
+            bypass OS-level polling limits. For example, most browsers cap
+            visual updates around 60–120Hz, so a 1000Hz mouse may show a lower
+            number even when the hardware is working correctly.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Do I need to install anything to use these tools?
-          </div>
+          </summary>
           <div class="faq-a">
             No. All six tools run entirely in your browser using native web
-            APIs — nothing is installed, and no drivers are required.
+            APIs. Nothing is installed, and no drivers are required.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">Do these tools work on laptops and trackpads?</div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">Do these tools work on laptops and trackpads?</summary>
           <div class="faq-a">
-            Yes — the keyboard and mouse testers work with built-in laptop
+            Yes. The keyboard and mouse testers work with built-in laptop
             keyboards and trackpads as well as external peripherals, on any
             modern browser.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Which browser gives the most accurate results?
-          </div>
+          </summary>
           <div class="faq-a">
             Chromium-based browsers (Chrome, Edge) generally expose the most
             precise timing APIs for polling-rate and refresh-rate measurement.
             Firefox and Safari work fine too, but numbers can vary slightly
             between browsers due to differences in event throttling.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Can these tools detect a faulty or dying peripheral?
-          </div>
+          </summary>
           <div class="faq-a">
             Yes, indirectly. Inconsistent jitter on the mouse test, keys that
             fail to register on the keyboard tester, or a refresh rate that
             won't hold steady on the monitor test are all signs worth
-            investigating further — often before assuming you need a
-            replacement.
+            investigating further before assuming you need a replacement.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Can I check for dead pixels before buying a laptop?
-          </div>
+          </summary>
           <div class="faq-a">
-            Yes — run the Screen Test's Full Health Check in a dark room at full
+            Yes. Run the Screen Test's Full Health Check in a dark room at full
             brightness. It cycles through black, white, and color screens so you
             can spot dead or stuck pixels and backlight bleed in under a minute.
           </div>
-        </div>
-        <div class="faq-item">
-          <div class="faq-q">
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
             Can this tool tell if my webcam or mic is actually broken?
-          </div>
+          </summary>
           <div class="faq-a">
-            It can rule out a lot of false alarms — no signal at all usually
+            It can rule out a lot of false alarms: no signal at all usually
             means a permissions or device-selection issue, not broken hardware.
             Persistent clipping, a stuck-low FPS in good light, or audio from
             the wrong speaker channel are stronger signs worth investigating
             further.
           </div>
-        </div>
+        </details>
       </div>
     </div>
 

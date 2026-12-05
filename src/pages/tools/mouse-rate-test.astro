@@ -836,34 +836,29 @@ const faqSchema = {
     <div class="tool-card">
       <div class="tool-header">
         <span class="tool-title"
-          >🖱 Mouse Tracking Zone - Move and Click Inside</span
+          >Mouse Tracking Zone - Move and Click Inside</span
         >
         <div class="tool-actions">
           <button
             class="btn-sm btn-sound"
             id="btn-sound"
-            aria-label="Toggle click sound">🔊 Sound: ON</button
-          >
+            aria-label="Toggle click sound">Sound: ON</button>
           <button
             class="btn-sm"
             id="btn-reset"
-            aria-label="Reset all mouse test data">Reset</button
-          >
+            aria-label="Reset all mouse test data">Reset</button>
           <button
             class="btn-sm btn-export"
             id="btn-export"
-            aria-label="Export results as JSON file">Export JSON</button
-          >
+            aria-label="Export results as JSON file">Export JSON</button>
           <button
             class="btn-sm btn-csv"
             id="btn-csv"
-            aria-label="Export polling history as CSV file">Export CSV</button
-          >
+            aria-label="Export polling history as CSV file">Export CSV</button>
           <button
             class="btn-sm btn-pdf"
             id="btn-pdf"
-            aria-label="Download diagnostic report as PDF">💾 PDF Report</button
-          >
+            aria-label="Download diagnostic report as PDF">PDF Report</button>
           <a
             href="/full-diagnostic-report/"
             class="btn-sm btn-fulldiag"
@@ -871,7 +866,7 @@ const faqSchema = {
             aria-label="Open full diagnostic report page in a new tab"
             target="_blank"
             rel="noopener"
-            data-astro-reload>🧪 Full Diag Report</a
+            data-astro-reload>Full Diag Report</a
           >
         </div>
       </div>
@@ -884,7 +879,9 @@ const faqSchema = {
       >
         <canvas id="heatmap" aria-hidden="true"></canvas>
         <div class="tracking-prompt" id="prompt" aria-hidden="true">
-          <div class="tracking-prompt-icon">🖱</div>
+          <div class="tracking-prompt-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg>
+          </div>
           <div class="tracking-prompt-text">Move your mouse here to start</div>
         </div>
         <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
@@ -1392,8 +1389,8 @@ const faqSchema = {
         soundEnabled = !soundEnabled;
         if (btnSound)
           btnSound.textContent = soundEnabled
-            ? "🔊 Sound: ON"
-            : "🔇 Sound: OFF";
+            ? "Sound: ON"
+            : "Sound: OFF";
       });
 
       const els = {
@@ -1472,7 +1469,7 @@ const faqSchema = {
           supportsRawUpdate ? "raw" : "standard",
         );
         precisionBadge.textContent = supportsRawUpdate
-          ? "⚡ High-precision mode (pointerrawupdate)"
+          ? "High-precision mode (pointerrawupdate)"
           : "ℹ️ Standard-precision mode — readings are reliable up to ~1500–2000Hz in this browser";
       }
 
