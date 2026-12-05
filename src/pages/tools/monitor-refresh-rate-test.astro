@@ -958,6 +958,11 @@ const webPageSchema = {
       <div class="grade-value" id="s-grade" aria-live="polite">—</div>
       <div class="stat-unit" id="s-grade-sub">run test first</div>
     </div>
+    <div class="stat-card">
+      <div class="stat-label">Dropped Frames</div>
+      <div class="stat-value" id="s-dropped" aria-live="polite">0</div>
+      <div class="stat-unit" id="s-dropped-sub">of 0 frames</div>
+    </div>
   </div>
 
   <div
@@ -1945,6 +1950,10 @@ const webPageSchema = {
         if (st.allIntervals.length % 8 === 0) {
           drawChart();
           computeStats();
+          const sDropEl = document.getElementById("s-dropped");
+          const sDropSub = document.getElementById("s-dropped-sub");
+          if (sDropEl) sDropEl.textContent = String(st.droppedCount);
+          if (sDropSub) sDropSub.textContent = `of ${st.allIntervals.length} frames`;
         }
       }
 
@@ -1999,6 +2008,10 @@ const webPageSchema = {
         if (els.sGradeSub) els.sGradeSub.textContent = "run test first";
         if (els.mDropped) els.mDropped.textContent = "0";
         if (els.mFrames) els.mFrames.textContent = "0";
+        const sDropEl = document.getElementById("s-dropped");
+        const sDropSub = document.getElementById("s-dropped-sub");
+        if (sDropEl) sDropEl.textContent = "0";
+        if (sDropSub) sDropSub.textContent = "of 0 frames";
         if (els.diagBox) els.diagBox.classList.remove("show");
         drawChart();
         showToast("Test data reset");

@@ -408,6 +408,7 @@ const faqSchema = {
     }
     .w-625 {
       min-width: 257px;
+      flex: 1 1 auto;
     }
 
     /* ═══════════════════════════════════
@@ -962,6 +963,16 @@ const faqSchema = {
       <div class="stat-label">Keys Tested</div>
       <div class="stat-value" id="s-unique" aria-live="polite">0</div>
       <div class="stat-unit">/ 104</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Rollover (NKRO)</div>
+      <div class="stat-value" id="s-nkro" aria-live="polite">0 / 0</div>
+      <div class="stat-unit">held / max</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Chatter Flags</div>
+      <div class="stat-value" id="s-chatter" aria-live="polite">0</div>
+      <div class="stat-unit">&lt; 35ms bounce</div>
     </div>
     <div class="stat-card">
       <div class="stat-label">Session</div>
@@ -1787,6 +1798,8 @@ const faqSchema = {
       const sScan = document.getElementById("s-scan");
       const sCount = document.getElementById("s-count");
       const sUnique = document.getElementById("s-unique");
+      const sNkro = document.getElementById("s-nkro");
+      const sChatter = document.getElementById("s-chatter");
       const feed = document.getElementById("history-feed");
       const kbPrompt = document.getElementById("kb-prompt");
       const btnReset = document.getElementById("btn-reset");
@@ -1829,8 +1842,11 @@ const faqSchema = {
       let totalKeys = 0;
       let historyCleared = false;
       const keyDownTimes = new Map<string, number>();
+      const lastKeyUpTimes = new Map<string, number>();
       const pressedCodes = new Set<string>();
       const recentDurations: number[] = [];
+      let maxRollover = 0;
+      let chatterCount = 0;
 
       function resolveCode(rawCode: string): string {
         if (!currentLayout.startsWith("mac")) return rawCode;
@@ -1865,7 +1881,18 @@ const faqSchema = {
           if (el) el.classList.add("pressed");
 
           if (!keyDownTimes.has(e.code)) {
-            keyDownTimes.set(e.code, performance.now());
+            const nowTs = performance.now();
+            keyDownTimes.set(e.code, nowTs);
+            const prevUp = lastKeyUpTimes.get(e.code);
+            if (!e.repeat && prevUp !== undefined && nowTs - prevUp < 35) {
+              chatterCount++;
+              if (sChatter) {
+                sChatter.textContent = String(chatterCount);
+                sChatter.style.color = "#f59e0b";
+              }
+            }
+            if (keyDownTimes.size > maxRollover) maxRollover = keyDownTimes.size;
+            if (sNkro) sNkro.textContent = `${keyDownTimes.size} / ${maxRollover}`;
           }
           if (kbPrompt) kbPrompt.style.display = "none";
         },
@@ -1881,8 +1908,11 @@ const faqSchema = {
           const t = keyDownTimes.get(e.code);
           if (t === undefined) return;
           keyDownTimes.delete(e.code);
+          const nowRelease = performance.now();
+          lastKeyUpTimes.set(e.code, nowRelease);
+          if (sNkro) sNkro.textContent = `${keyDownTimes.size} / ${maxRollover}`;
 
-          const dur = performance.now() - t;
+          const dur = nowRelease - t;
 
           recentDurations.push(dur);
           if (recentDurations.length > 8) recentDurations.shift();
@@ -2072,14 +2102,22 @@ const faqSchema = {
         () => {
           shortestPress = Infinity;
           totalKeys = 0;
+          maxRollover = 0;
+          chatterCount = 0;
           historyCleared = false;
           pressedCodes.clear();
           keyDownTimes.clear();
+          lastKeyUpTimes.clear();
           recentDurations.length = 0;
           if (sShort) sShort.textContent = "—";
           if (sScan) sScan.textContent = "—";
           if (sCount) sCount.textContent = "0";
           if (sUnique) sUnique.textContent = "0";
+          if (sNkro) sNkro.textContent = "0 / 0";
+          if (sChatter) {
+            sChatter.textContent = "0";
+            sChatter.style.color = "";
+          }
           feed.innerHTML =
             '<span style="color:var(--muted);font-size:.78rem;">Keys will appear here…</span>';
           document

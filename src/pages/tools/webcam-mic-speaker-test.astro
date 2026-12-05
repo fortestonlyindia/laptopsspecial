@@ -574,7 +574,7 @@ const faqSchema = {
     <!-- ============ WEBCAM ============ -->
     <div class="tool-card" id="webcam-card">
       <div class="tool-header">
-        <span class="tool-title">📷 Webcam Test</span>
+        <span class="tool-title">Webcam Test</span>
         <div class="tool-actions">
           <select id="camSelect" aria-label="Select camera"></select>
           <button class="btn-sm" id="camStart">▶ Start</button>
@@ -718,11 +718,11 @@ const faqSchema = {
     <!-- ============ MICROPHONE ============ -->
     <div class="tool-card" id="mic-card">
       <div class="tool-header">
-        <span class="tool-title">🎤 Microphone Test</span>
+        <span class="tool-title">Microphone Test</span>
         <div class="tool-actions">
           <select id="micSelect" aria-label="Select microphone"></select>
-          <button class="btn-sm" id="micStart">▶ Start</button>
-          <button class="btn-sm" id="micStop" disabled>■ Stop</button>
+          <button class="btn-sm" id="micStart">Start</button>
+          <button class="btn-sm" id="micStop" disabled>Stop</button>
         </div>
       </div>
       <div class="body-pad">
@@ -2439,12 +2439,12 @@ const faqSchema = {
             "Recorded — press play to hear yourself";
         };
         mediaRecorder.start();
-        micRecordStatus.textContent = "Recording... speak now (3s)";
+        micRecordStatus.textContent = "Recording... speak now (5s)";
         micRecordBtn.disabled = true;
         setTimeout(() => {
           mediaRecorder?.stop();
           micRecordBtn.disabled = false;
-        }, 3000);
+        }, 5000);
       });
 
       // ===================== SPEAKERS =====================

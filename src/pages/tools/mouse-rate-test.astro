@@ -814,6 +814,15 @@ const faqSchema = {
         0
       </div><div class="stat-unit">px/s</div>
     </div>
+    <div class="stat-card">
+      <div class="stat-label">Double-Click Faults</div><div
+        class="stat-value"
+        id="s-dblfault"
+        aria-live="polite"
+      >
+        0
+      </div><div class="stat-unit">&lt; 50ms bounce</div>
+    </div>
   </div>
 
   <div class="hf-badge" id="hf-badge">
@@ -1732,9 +1741,21 @@ const faqSchema = {
         pCtx!.stroke();
       }
 
+      const sDblFault = document.getElementById("s-dblfault");
+      const lastBtnUp: Record<number, number> = {};
+      let dblFaultCount = 0;
+
       zone.addEventListener("mousedown", (e: MouseEvent) => {
         e.preventDefault();
         playClickSound();
+        const prevUp = lastBtnUp[e.button];
+        if (prevUp !== undefined && e.timeStamp - prevUp < 50) {
+          dblFaultCount++;
+          if (sDblFault) {
+            sDblFault.textContent = String(dblFaultCount);
+            sDblFault.style.color = "#f59e0b";
+          }
+        }
         st.downT = e.timeStamp;
         const r = zone.getBoundingClientRect();
         st.heatmapTrails.push({
@@ -1762,6 +1783,7 @@ const faqSchema = {
       });
 
       zone.addEventListener("mouseup", (e: MouseEvent) => {
+        lastBtnUp[e.button] = e.timeStamp;
         if (st.downT !== null) {
           if (els.cdur)
             els.cdur.textContent = (e.timeStamp - st.downT).toFixed(1) + " ms";
@@ -1774,6 +1796,12 @@ const faqSchema = {
       document.getElementById("btn-reset")?.addEventListener("click", () => {
         if (st.rafId) cancelAnimationFrame(st.rafId);
         resetState();
+        dblFaultCount = 0;
+        Object.keys(lastBtnUp).forEach((k) => delete lastBtnUp[Number(k)]);
+        if (sDblFault) {
+          sDblFault.textContent = "0";
+          sDblFault.style.color = "";
+        }
         hCtx!.clearRect(0, 0, heatCvs!.width, heatCvs!.height);
         pCtx!.clearRect(0, 0, pollCvs!.width, pollCvs!.height);
         Object.entries(els).forEach(([key, el]) => {

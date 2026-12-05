@@ -494,6 +494,11 @@ const faqSchema = {
       background: rgba(0, 0, 0, 0.6);
       backdrop-filter: blur(6px);
       flex-wrap: wrap;
+      transition: opacity 0.25s ease;
+    }
+    .fs-hud.hud-hidden {
+      opacity: 0;
+      pointer-events: none;
     }
     .fs-hud-label {
       color: #fff;
@@ -1626,19 +1631,18 @@ const faqSchema = {
         </div>
       </div>
     </div>
-    <div class="fs-hud">
+    <div class="fs-hud" id="fs-hud">
       <div>
         <div class="fs-hud-label" id="fs-hud-label">Black Screen</div>
         <div class="fs-hud-sub" id="fs-hud-sub">
-          Tap anywhere or press Esc to exit
+          Use &larr; / &rarr; to switch &middot; Esc to exit (HUD auto-hides)
         </div>
       </div>
       <div class="fs-hud-actions" id="fs-hud-actions">
-        <button class="fs-btn issue" id="fs-btn-issue">⚠ Mark Issue Here</button
-        >
-        <button class="fs-btn" id="fs-btn-prev">◀ Prev</button>
-        <button class="fs-btn" id="fs-btn-next">Next ▶</button>
-        <button class="fs-btn" id="fs-btn-exit">✕ Exit</button>
+        <button class="fs-btn issue" id="fs-btn-issue">Mark Issue Here</button>
+        <button class="fs-btn" id="fs-btn-prev">&larr; Prev</button>
+        <button class="fs-btn" id="fs-btn-next">Next &rarr;</button>
+        <button class="fs-btn" id="fs-btn-exit">Exit</button>
       </div>
     </div>
     <div class="zoom-loupe" id="zoom-loupe">
@@ -1680,6 +1684,21 @@ const faqSchema = {
       ) as HTMLElement | null;
       const hudLabel = document.getElementById("fs-hud-label");
       const hudSub = document.getElementById("fs-hud-sub");
+      const fsHudEl = document.getElementById("fs-hud");
+      let hudHideTimer: number | null = null;
+      function resetHudAutoHide() {
+        if (!fsHudEl) return;
+        fsHudEl.classList.remove("hud-hidden");
+        if (hudHideTimer) window.clearTimeout(hudHideTimer);
+        hudHideTimer = window.setTimeout(() => {
+          fsHudEl.classList.add("hud-hidden");
+        }, 2500);
+      }
+      overlay?.addEventListener("mousemove", resetHudAutoHide);
+      overlay?.addEventListener("touchstart", resetHudAutoHide, { passive: true });
+      document.addEventListener("keydown", () => {
+        if (overlay?.classList.contains("active")) resetHudAutoHide();
+      });
       const progressFill = document.getElementById(
         "fs-progress-fill",
       ) as HTMLElement | null;

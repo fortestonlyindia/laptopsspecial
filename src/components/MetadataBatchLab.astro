@@ -629,7 +629,7 @@
           h('h3', null, 'Cleaned Output Verification'),
           it.status === 'cleaning'
             ? h('p', { class: 'mbl-muted' }, 'Cleaning metadata while preserving 100% sharpness…')
-            : findingList(it.after, '✅ 100% Clean Binary — 0 C2PA, OpenAI, EXIF, GPS, or AI workflow markers remain (100% original visual quality preserved).', true)
+            : findingList(it.after, '100% Clean Binary — 0 C2PA, OpenAI, EXIF, GPS, or AI workflow markers remain (100% original visual quality preserved).', true)
         )
       ),
       it.how ? h('p', { class: 'mbl-how' }, '✓ ' + it.how) : null
