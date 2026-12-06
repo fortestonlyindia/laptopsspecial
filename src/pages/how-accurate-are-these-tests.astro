@@ -303,6 +303,30 @@ const faqSchema = {
                 <span class="cname">Monitor — true end-to-end input-to-photon latency</span>
                 <span class="confidence-badge conf-low">Not measurable in-browser</span>
             </div>
+            <div class="confidence-row">
+                <span class="cname">Internet Speed — download, upload, ping &amp; jitter</span>
+                <span class="confidence-badge conf-high">High confidence (multi-stream CDN)</span>
+            </div>
+            <div class="confidence-row">
+                <span class="cname">CPU Benchmark — relative single/multi-core comparison</span>
+                <span class="confidence-badge conf-high">High confidence (Web Workers)</span>
+            </div>
+            <div class="confidence-row">
+                <span class="cname">GPU &amp; WebGL — 3D FPS, 1% lows &amp; renderer detection</span>
+                <span class="confidence-badge conf-mid">Vsync-capped on light presets</span>
+            </div>
+            <div class="confidence-row">
+                <span class="cname">RAM Performance — JS TypedArray allocation &amp; R/W GB/s</span>
+                <span class="confidence-badge conf-mid">Browser sandbox &amp; JIT-influenced</span>
+            </div>
+            <div class="confidence-row">
+                <span class="cname">SSD &amp; Storage — OPFS sequential &amp; random 4K I/O</span>
+                <span class="confidence-badge conf-mid">OS page cache can boost reads</span>
+            </div>
+            <div class="confidence-row">
+                <span class="cname">PC System Info — cores, GPU renderer, screen &amp; OS</span>
+                <span class="confidence-badge conf-mid">Privacy-rounded RAM in some browsers</span>
+            </div>
         </div>
 
         <h2>What Can Affect Your Results</h2>
@@ -324,10 +348,38 @@ const faqSchema = {
 
         <h2>Test Your Hardware</h2>
         <div class="tool-links">
-            <a href="/tools/keyboard-latency-tester/" data-astro-reload>⌨️ Keyboard Tester →</a>
-            <a href="/tools/mouse-rate-test/" data-astro-reload>🖱 Mouse Rate Test →</a>
-            <a href="/tools/monitor-refresh-rate-test/" data-astro-reload>🖥️ Monitor Refresh Rate Test →</a>
+            <a href="/tools/keyboard-latency-tester/" data-astro-reload>Keyboard Tester &rarr;</a>
+            <a href="/tools/mouse-rate-test/" data-astro-reload>Mouse Rate Test &rarr;</a>
+            <a href="/tools/monitor-refresh-rate-test/" data-astro-reload>Monitor Refresh Rate Test &rarr;</a>
+            <a href="/tools/screen-test/" data-astro-reload>Screen Test &rarr;</a>
+            <a href="/tools/webcam-mic-speaker-test/" data-astro-reload>Webcam, Mic &amp; Speaker Test &rarr;</a>
+            <a href="/tools/image-metadata-cleaner/" data-astro-reload>Image Metadata Cleaner &rarr;</a>
+            <a href="/tools/battery-health-checker/" data-astro-reload>Battery Health Checker &rarr;</a>
+            <a href="/tools/windows-battery-report-analyzer/" data-astro-reload>Battery Report Analyzer &rarr;</a>
+            <a href="/tools/internet-speed-test/" data-astro-reload>Internet Speed Test &rarr;</a>
+            <a href="/tools/cpu-benchmark-tester/" data-astro-reload>CPU Benchmark Tester &rarr;</a>
+            <a href="/tools/gpu-benchmark-webgl-test/" data-astro-reload>GPU &amp; WebGL Benchmark &rarr;</a>
+            <a href="/tools/ram-performance-test/" data-astro-reload>RAM Performance Tester &rarr;</a>
+            <a href="/tools/ssd-storage-speed-test/" data-astro-reload>SSD &amp; Storage Speed Test &rarr;</a>
+            <a href="/tools/pc-system-info-checker/" data-astro-reload>PC System Info Checker &rarr;</a>
         </div>
+
+        <h2>CPU, GPU, RAM, Storage, Speed &amp; System Info</h2>
+        <p>
+            <strong>Internet Speed Test:</strong> Runs multi-stream parallel transfers against edge CDN endpoints (with same-origin fallback) and excludes the initial TCP slow-start warmup window to report sustained download/upload Mbps, ping, jitter, and packet loss.
+        </p>
+        <p>
+            <strong>CPU Benchmark Tester:</strong> Executes deterministic floating-point workloads inside isolated <code>Blob</code> Web Workers (single-core and all-core) to measure throughput and thermal/boost stability.
+        </p>
+        <p>
+            <strong>GPU &amp; WebGL Benchmark:</strong> Uses WebGL2/WebGL1 multi-pass triangle batches, supersampling, and procedural fragment shaders to test 3D rendering FPS, 1% lows, and GPU renderer capabilities.
+        </p>
+        <p>
+            <strong>RAM &amp; SSD Storage Testers:</strong> RAM throughput measures <code>Float64Array</code> allocation and sequential read/write speed inside the browser heap; SSD testing uses the Origin Private File System (OPFS) or IndexedDB fallback for 32 MB sequential and 4 KB random I/O.
+        </p>
+        <p>
+            <strong>PC System Info Checker:</strong> Combines <code>navigator.hardwareConcurrency</code>, <code>deviceMemory</code>, <code>userAgentData</code>, WebGL debug renderer, <code>enumerateDevices()</code>, and Storage/Network APIs into a single exportable report.
+        </p>
 
         <h2>Battery Health &amp; Windows Battery Report</h2>
         <p>
