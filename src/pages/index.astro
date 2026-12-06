@@ -316,7 +316,7 @@ const faqSchema = {
       name: "Do I need to install anything to use these tools?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "No. All six tools run entirely in your browser using native web APIs. Nothing is installed, and no drivers are required.",
+        text: "No. All 14 tools run entirely in your browser using native web APIs (Web Workers, WebGL2, OPFS, Fetch, Pointer Events, and Battery API). Nothing is installed, and no drivers are required.",
       },
     },
     {
@@ -357,6 +357,22 @@ const faqSchema = {
       acceptedAnswer: {
         "@type": "Answer",
         text: "It can rule out a lot of false alarms — no signal at all usually means a permissions or device-selection issue, not broken hardware. Persistent clipping, a stuck-low FPS in good light, or audio from the wrong speaker channel are stronger signs worth investigating further.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How accurate are the Internet Speed, CPU, GPU, RAM, and SSD tests?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The Internet Speed Test uses multi-stream edge CDN transfers (with TCP warmup excluded) for accurate Mbps, ping, and jitter. CPU, GPU, RAM, and SSD benchmarks measure real browser-accessible performance via Web Workers, WebGL2, Float64Array, and OPFS — ideal for comparing laptops or spotting thermal throttling.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How do I check my laptop battery wear percentage and PC specs?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Use the Battery Health Checker for live charge and drain rate in Chromium browsers, or upload your Windows powercfg /batteryreport HTML to the Battery Report Analyzer for exact mWh wear and cycle count. Use PC System Info Checker for a one-click CPU, GPU, RAM, display, and network report.",
       },
     },
   ],
@@ -1168,6 +1184,46 @@ const faqSchema = {
             clipping. Speakers output hard-panned tones per channel.
           </div>
         </div>
+        <div class="why-card">
+          <div class="why-card-title">Internet Speed</div>
+          <div class="why-card-desc">
+            Multi-stream parallel edge CDN transfers with TCP slow-start warmup
+            excluded. Accurately measures sustained download/upload Mbps, ping,
+            jitter, and packet loss.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-card-title">CPU &amp; RAM Benchmarks</div>
+          <div class="why-card-desc">
+            CPU runs floating-point math inside isolated Web Workers for single
+            and multi-core scaling. RAM tests measure TypedArray allocation and
+            sequential GB/s within the browser heap.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-card-title">GPU &amp; WebGL2</div>
+          <div class="why-card-desc">
+            Renders multi-pass 3D geometry with procedural fragment shaders and
+            supersampling. Light presets hit monitor vsync; High and Stress push
+            GPU load to reveal real FPS and 1% lows.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-card-title">SSD &amp; Storage (OPFS)</div>
+          <div class="why-card-desc">
+            Writes and reads a temporary 32 MB block plus random 4 KB files via
+            OPFS (or IndexedDB fallback). Note that OS page caching can boost
+            sequential read speeds.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-card-title">Battery &amp; System Info</div>
+          <div class="why-card-desc">
+            Live Battery Checker reads Chromium Battery Status API; Battery
+            Report Analyzer parses Windows powercfg mWh data. System Info reads
+            browser-exposed CPU, GPU, display, and network specs.
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1301,6 +1357,84 @@ const faqSchema = {
         </a>
 
         <a
+          href="/tools/internet-speed-test/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">Internet Speed, Ping &amp; Jitter &rarr;</div>
+          <div class="info-card-desc">
+            How multi-stream Mbps, ping, jitter, and packet loss affect gaming,
+            calls, and streaming.
+          </div>
+        </a>
+
+        <a
+          href="/tools/cpu-benchmark-tester/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">CPU Single vs. Multi-Core &rarr;</div>
+          <div class="info-card-desc">
+            What thread scaling, stability %, and thermal throttling tell you
+            about processor health.
+          </div>
+        </a>
+
+        <a
+          href="/tools/gpu-benchmark-webgl-test/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">GPU 1% Lows &amp; WebGL2 &rarr;</div>
+          <div class="info-card-desc">
+            Understanding frame time, 1% low FPS, supersampling load, and iGPU
+            vs. dGPU rendering.
+          </div>
+        </a>
+
+        <a
+          href="/tools/ssd-storage-speed-test/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">RAM &amp; SSD Speed Metrics &rarr;</div>
+          <div class="info-card-desc">
+            What sequential MB/s, random 4KB I/O, and OPFS page caching mean
+            for real-world responsiveness.
+          </div>
+        </a>
+
+        <a
+          href="/tools/windows-battery-report-analyzer/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">Battery Wear % &amp; mWh Guide &rarr;</div>
+          <div class="info-card-desc">
+            How to read design vs. full charge capacity and cycle count from
+            Windows powercfg reports.
+          </div>
+        </a>
+
+        <a
+          href="/tools/pc-system-info-checker/"
+          class="info-card"
+          style="text-decoration:none;"
+          data-astro-reload
+        >
+          <div class="info-card-title">PC System Info Report &rarr;</div>
+          <div class="info-card-desc">
+            Inspect CPU architecture, GPU renderer, display gamut, and export
+            a one-click hardware summary.
+          </div>
+        </a>
+
+        <a
           href="/how-accurate-are-these-tests/"
           class="info-card"
           style="text-decoration:none;"
@@ -1308,8 +1442,8 @@ const faqSchema = {
         >
           <div class="info-card-title">Full Testing Methodology &rarr;</div>
           <div class="info-card-desc">
-            How requestAnimationFrame, Pointer Events, and coalesced events work,
-            and where browser-based testing hits its limits.
+            How requestAnimationFrame, Pointer Events, Web Workers, and OPFS
+            work, and where browser-based testing hits its limits.
           </div>
         </a>
       </div>
@@ -1364,8 +1498,9 @@ const faqSchema = {
             Do I need to install anything to use these tools?
           </summary>
           <div class="faq-a">
-            No. All six tools run entirely in your browser using native web
-            APIs. Nothing is installed, and no drivers are required.
+            No. All 14 tools run entirely in your browser using native web APIs
+            (Web Workers, WebGL2, OPFS, Fetch, Pointer Events, and Battery API).
+            Nothing is installed, and no drivers are required.
           </div>
         </details>
         <details class="faq-item">
@@ -1418,6 +1553,30 @@ const faqSchema = {
             Persistent clipping, a stuck-low FPS in good light, or audio from
             the wrong speaker channel are stronger signs worth investigating
             further.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            How accurate are the Internet Speed, CPU, GPU, RAM, and SSD tests?
+          </summary>
+          <div class="faq-a">
+            The Internet Speed Test uses multi-stream edge CDN transfers (with
+            TCP warmup excluded) for accurate Mbps, ping, and jitter. CPU, GPU,
+            RAM, and SSD benchmarks measure real browser-accessible performance
+            via Web Workers, WebGL2, Float64Array, and OPFS — ideal for
+            comparing laptops or spotting thermal throttling.
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-q">
+            How do I check my laptop battery wear percentage and PC specs?
+          </summary>
+          <div class="faq-a">
+            Use the Battery Health Checker for live charge and drain rate in
+            Chromium browsers, or upload your Windows <code>powercfg /batteryreport</code>
+            HTML to the Battery Report Analyzer for exact mWh wear and cycle
+            count. Use PC System Info Checker for a one-click CPU, GPU, RAM,
+            display, and network report.
           </div>
         </details>
       </div>
