@@ -111,6 +111,7 @@ const faqSchema = {
       <div class="stat-card"><div class="stat-label">1% Low FPS</div><div class="stat-value" id="g-low">—</div><div class="stat-unit">worst 1%</div></div>
       <div class="stat-card"><div class="stat-label">Frame Time</div><div class="stat-value" id="g-ft">—</div><div class="stat-unit">ms avg</div></div>
       <div class="stat-card"><div class="stat-label">Stability</div><div class="stat-value" id="g-stab">—</div><div class="stat-unit">frame pacing</div></div>
+      <div class="stat-card"><div class="stat-label">GPU Score</div><div class="stat-value" id="g-score">—</div><div class="stat-unit">weighted pts</div></div>
       <div class="stat-card"><div class="stat-label">WebGL</div><div class="stat-value" id="g-ver" style="font-size:1.25rem;">—</div><div class="stat-unit">API support</div></div>
     </div>
 
@@ -128,6 +129,10 @@ const faqSchema = {
       </div>
       <div class="gl-stage">
         <canvas id="gl-canvas" width="960" height="320" aria-label="WebGL 3D rendering benchmark canvas"></canvas>
+        <div id="g-load-info" style="margin-top:0.65rem;font-size:0.78rem;color:var(--text2);font-family:var(--font-mono);display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+          <span>Preset: Low (8K) · 1 pass · 960×320</span>
+          <span>Throughput: —</span>
+        </div>
       </div>
     </div>
 
@@ -186,7 +191,9 @@ const faqSchema = {
       const elLow = document.getElementById("g-low");
       const elFt = document.getElementById("g-ft");
       const elStab = document.getElementById("g-stab");
+      const elScore = document.getElementById("g-score");
       const elVer = document.getElementById("g-ver");
+      const elLoadInfo = document.getElementById("g-load-info");
       const elCaps = document.getElementById("g-caps");
       const btnToggle = document.getElementById("btn-toggle-gl");
 
@@ -231,19 +238,36 @@ const faqSchema = {
         attribute vec3 aPos;
         attribute vec3 aCol;
         uniform float uAngle;
+        uniform float uPassOffset;
         varying vec3 vCol;
+        varying vec3 vPos;
         void main() {
-          float c = cos(uAngle);
-          float s = sin(uAngle);
+          float a = uAngle + uPassOffset;
+          float c = cos(a);
+          float s = sin(a);
           vec3 p = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
           gl_Position = vec4(p.xy * 0.85, p.z * 0.5, 1.0);
           vCol = aCol;
+          vPos = p;
         }
       `;
       const fsSrc = `
         precision mediump float;
+        uniform int uShaderIter;
+        uniform float uAngle;
         varying vec3 vCol;
-        void main() { gl_FragColor = vec4(vCol, 0.85); }
+        varying vec3 vPos;
+        void main() {
+          vec3 col = vCol;
+          vec2 uv = vPos.xy;
+          for (int i = 0; i < 48; i++) {
+            if (i >= uShaderIter) break;
+            float fi = float(i) * 0.37 + uAngle;
+            float wave = sin(uv.x * 12.0 + fi) * cos(uv.y * 12.0 - fi);
+            col += vec3(0.015 * wave, 0.012 * cos(fi + uv.x * 8.0), 0.018 * sin(fi - uv.y * 8.0));
+          }
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 0.72);
+        }
       `;
 
       function compile(type: number, src: string) {
@@ -258,16 +282,24 @@ const faqSchema = {
       gl.linkProgram(prog);
       gl.useProgram(prog);
 
+      const PRESETS: Record<number, { name: string; tris: number; passes: number; scale: number; shaderIter: number; triSize: number }> = {
+        8000: { name: "Low (8K)", tris: 8000, passes: 1, scale: 1, shaderIter: 2, triSize: 0.045 },
+        35000: { name: "Medium (35K)", tris: 35000, passes: 3, scale: 1.5, shaderIter: 8, triSize: 0.085 },
+        90000: { name: "High (90K)", tris: 90000, passes: 6, scale: 2.0, shaderIter: 20, triSize: 0.14 },
+        180000: { name: "Stress (180K)", tris: 180000, passes: 12, scale: 2.5, shaderIter: 42, triSize: 0.22 },
+      };
+
+      let activePreset = PRESETS[8000];
       let vertCount = 8000 * 3;
       const vbo = gl.createBuffer();
-      function buildGeometry(triCount: number) {
+      function buildGeometry(triCount: number, triSize: number) {
         vertCount = triCount * 3;
         const data = new Float32Array(vertCount * 6);
         for (let i = 0; i < triCount; i++) {
           const cx = (Math.random() - 0.5) * 1.6;
           const cy = (Math.random() - 0.5) * 1.6;
           const cz = (Math.random() - 0.5) * 1.2;
-          const r = 0.04 + Math.random() * 0.04;
+          const r = triSize * (0.6 + Math.random() * 0.8);
           const cr = 0.1 + Math.random() * 0.4;
           const cg = 0.6 + Math.random() * 0.4;
           const cb = 0.85 + Math.random() * 0.15;
@@ -292,9 +324,20 @@ const faqSchema = {
         gl!.vertexAttribPointer(aCol, 3, gl!.FLOAT, false, 24, 12);
       }
 
-      buildGeometry(8000);
+      function applyPreset(loadKey: number) {
+        activePreset = PRESETS[loadKey] || PRESETS[8000];
+        canvas!.width = Math.round(960 * activePreset.scale);
+        canvas!.height = Math.round(320 * activePreset.scale);
+        buildGeometry(activePreset.tris, activePreset.triSize);
+      }
+
+      applyPreset(8000);
       const uAngle = gl.getUniformLocation(prog, "uAngle");
+      const uPassOffset = gl.getUniformLocation(prog, "uPassOffset");
+      const uShaderIter = gl.getUniformLocation(prog, "uShaderIter");
       gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
       let running = true;
       let angle = 0;
@@ -306,7 +349,7 @@ const faqSchema = {
         if (running) {
           const dt = ts - lastTs;
           lastTs = ts;
-          if (dt > 0 && dt < 250) {
+          if (dt > 0 && dt < 500) {
             dts.push(dt);
             if (dts.length > 90) dts.shift();
           }
@@ -315,7 +358,11 @@ const faqSchema = {
           gl!.clearColor(0.03, 0.05, 0.09, 1);
           gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
           gl!.uniform1f(uAngle, angle);
-          gl!.drawArrays(gl!.TRIANGLES, 0, vertCount);
+          gl!.uniform1i(uShaderIter, activePreset.shaderIter);
+          for (let p = 0; p < activePreset.passes; p++) {
+            gl!.uniform1f(uPassOffset, p * 0.25);
+            gl!.drawArrays(gl!.TRIANGLES, 0, vertCount);
+          }
 
           if (dts.length >= 10) {
             const avgDt = dts.reduce((a, b) => a + b, 0) / dts.length;
@@ -325,10 +372,17 @@ const faqSchema = {
             const lowFps = Math.round(1000 / low1Dt);
             const stable = dts.filter((d) => Math.abs(d - avgDt) / avgDt < 0.25).length;
             const stabPct = Math.round((stable / dts.length) * 100);
+            const trisPerFrame = activePreset.tris * activePreset.passes;
+            const mTrisPerSec = ((trisPerFrame * fps) / 1e6).toFixed(1);
+            const score = Math.round((trisPerFrame * activePreset.shaderIter * fps) / 10000);
             if (elFps) elFps.textContent = String(fps);
             if (elLow) elLow.textContent = String(lowFps);
             if (elFt) elFt.textContent = avgDt.toFixed(1);
             if (elStab) elStab.textContent = `${stabPct}%`;
+            if (elScore) elScore.textContent = score.toLocaleString();
+            if (elLoadInfo) {
+              elLoadInfo.innerHTML = `<span>Preset: ${activePreset.name} · ${activePreset.passes}x passes · ${canvas!.width}×${canvas!.height}</span><span>Throughput: ${mTrisPerSec}M tris/sec</span>`;
+            }
           }
         } else {
           lastTs = ts;
@@ -342,7 +396,7 @@ const faqSchema = {
           document.querySelectorAll("[data-load]").forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           dts.length = 0;
-          buildGeometry(Number(b.dataset.load || 8000));
+          applyPreset(Number(b.dataset.load || 8000));
         });
       });
 
