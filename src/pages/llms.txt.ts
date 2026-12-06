@@ -25,10 +25,17 @@ export const GET: APIRoute = async () => {
 
 ## Tools
 
-- [Keyboard Tester](https://laptopsspecial.com/tools/keyboard-latency-tester/): Full 104-key keyboard tester that measures shortest key press time and estimated scan rate live in the browser.
-- [Mouse Rate Test](https://laptopsspecial.com/tools/mouse-rate-test/): Measures browser-observed mouse polling behavior (up to 8000Hz), click latency, jitter, and movement speed with live heatmap and CPS counter.
-- [Monitor Refresh Rate Test](https://laptopsspecial.com/tools/monitor-refresh-rate-test/): Measures actual monitor refresh rate and frame consistency with a stability grade, motion clarity test, and VRR/G-Sync simulator.
-- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all diagnostic tools with FAQs on browser-based hardware testing.
+- [Keyboard Tester](https://laptopsspecial.com/tools/keyboard-latency-tester/): Full 104-key keyboard tester that measures key response, NKRO rollover, and key chattering live in the browser.
+- [Mouse Rate Test](https://laptopsspecial.com/tools/mouse-rate-test/): Measures browser-observed mouse polling behavior (up to 8000Hz), click latency, double-click faults, jitter, and movement speed.
+- [Monitor Refresh Rate Test](https://laptopsspecial.com/tools/monitor-refresh-rate-test/): Measures actual monitor refresh rate, dropped frames, and frame consistency with a stability grade, motion clarity test, and VRR simulator.
+- [Screen Test](https://laptopsspecial.com/tools/screen-test/): Fullscreen dead/stuck pixel, backlight bleed, color uniformity, and text sharpness checker.
+- [Webcam, Mic & Speaker Test](https://laptopsspecial.com/tools/webcam-mic-speaker-test/): Live camera FPS, microphone waveform & 5s loopback playback, and left/right speaker channel test.
+- [Image Metadata Cleaner](https://laptopsspecial.com/tools/image-metadata-cleaner/): Inspect and strip EXIF, GPS, and C2PA metadata from images locally in the browser.
+- [Battery Health Checker](https://laptopsspecial.com/tools/battery-health-checker/): Live browser Battery Status API checker for charge %, AC detection, and drain rate.
+- [Windows Battery Report Analyzer](https://laptopsspecial.com/tools/windows-battery-report-analyzer/): Client-side parser for Windows powercfg /batteryreport HTML files showing exact wear %, mWh capacity, and cycle count.
+- [Laptop Buying Checklist Generator](https://laptopsspecial.com/tools/laptop-buying-checklist/): Interactive inspection checklist for new, used, and refurbished laptops with PDF export.
+- [Full PC Diagnostic Report](https://laptopsspecial.com/full-diagnostic-report/): Combined hardware health score and PDF report across all browser tests.
+- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all 9 diagnostic tools with FAQs on browser-based hardware testing.
 
 ## Measurement Limitations
 

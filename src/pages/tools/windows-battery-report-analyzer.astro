@@ -50,6 +50,8 @@ const faqSchema = {
   title="Windows Battery Report Analyzer — Check Wear % & Cycle Count"
   description="Upload your Windows powercfg /batteryreport HTML file to inspect exact battery wear percentage, design vs. full charge capacity (mWh), and cycle count locally in your browser."
   canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
@@ -419,6 +421,50 @@ const faqSchema = {
           </table>
         </div>
       </div>
+    </div>
+
+    <div style="margin-top:2rem;">
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">How It Works &amp; Frequently Asked Questions</h2>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <div class="meta-k">Official Windows Command</div>
+          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
+            <code>powercfg /batteryreport</code> is built into Windows 10 &amp; 11 (see <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Microsoft PowerCfg docs</a>). It exports an HTML report straight from your battery's ACPI/SMBus firmware.
+          </div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-k">What Health % Is Good?</div>
+          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
+            <strong>80%+</strong> is healthy, <strong>60–79%</strong> indicates moderate wear, and <strong>under 60%</strong> means replacement is recommended—especially before buying a used laptop.
+          </div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-k">100% Local Privacy</div>
+          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
+            Your HTML file is parsed in-memory via <code>DOMParser</code> and never leaves your browser.
+          </div>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">Related Tools</h2>
+      <div class="meta-grid">
+        <a href="/tools/battery-health-checker/" class="meta-item" style="text-decoration:none;" data-astro-reload>
+          <div class="meta-k">Live Telemetry</div>
+          <div class="meta-v" style="color:var(--accent);">Battery Health Checker &rarr;</div>
+        </a>
+        <a href="/tools/laptop-buying-checklist/" class="meta-item" style="text-decoration:none;" data-astro-reload>
+          <div class="meta-k">Inspection</div>
+          <div class="meta-v" style="color:var(--accent);">Laptop Buying Checklist &rarr;</div>
+        </a>
+        <a href="/tools/screen-test/" class="meta-item" style="text-decoration:none;" data-astro-reload>
+          <div class="meta-k">Display</div>
+          <div class="meta-v" style="color:var(--accent);">Dead Pixel &amp; Bleed Test &rarr;</div>
+        </a>
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;margin-top:1.25rem;">
+        Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; Client-side parsing only &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+      </p>
     </div>
   </div>
 

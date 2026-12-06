@@ -50,6 +50,8 @@ const faqSchema = {
   title="Laptop Battery Health Checker Online — Live Charge & Drain Rate"
   description="Check your laptop battery's live charge percentage, power status, estimated remaining time, and real-time drain rate directly in your browser — no downloads required."
   canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
@@ -399,12 +401,56 @@ const faqSchema = {
       <div class="info-card">
         <div class="info-card-title">Why Wear % Needs powercfg</div>
         <div class="info-card-desc">
-          Web browsers restrict access to Design Capacity (mWh) and Cycle Count.
+          Web browsers restrict access to Design Capacity (mWh) and Cycle Count
+          per the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">MDN Battery Status API spec</a>.
           Use our <a href="/tools/windows-battery-report-analyzer/" style="color:var(--accent);" data-astro-reload>Windows Battery Report Analyzer</a>
           for full hardware wear stats.
         </div>
       </div>
     </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-title">Can a browser read exact wear % or cycle count?</div>
+        <div class="info-card-desc">
+          No. Browsers only expose charge %, charging state, and time remaining. For exact mWh wear and cycle count, use our
+          <a href="/tools/windows-battery-report-analyzer/" style="color:var(--accent);" data-astro-reload>Windows Battery Report Analyzer</a>.
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Which browsers support live telemetry?</div>
+        <div class="info-card-desc">
+          Chrome, Edge, Brave, and Opera support the Battery Status API. Firefox and Safari intentionally disable it.
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">How is the drain rate calculated?</div>
+        <div class="info-card-desc">
+          While this tab stays open on battery, we track percentage changes over elapsed time to estimate %/hour drain.
+        </div>
+      </div>
+    </div>
+
+    <h2>Related Diagnostic Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/windows-battery-report-analyzer/" class="info-card" style="text-decoration:none;" data-astro-reload>
+        <div class="info-card-title">Windows Battery Report Analyzer &rarr;</div>
+        <div class="info-card-desc">Inspect exact mWh design vs. full charge capacity and cycle count.</div>
+      </a>
+      <a href="/tools/laptop-buying-checklist/" class="info-card" style="text-decoration:none;" data-astro-reload>
+        <div class="info-card-title">Laptop Buying Checklist &rarr;</div>
+        <div class="info-card-desc">Step-by-step inspection list for new, used, and refurbished laptops.</div>
+      </a>
+      <a href="/full-diagnostic-report/" class="info-card" style="text-decoration:none;" data-astro-reload>
+        <div class="info-card-title">Full PC Diagnostic Report &rarr;</div>
+        <div class="info-card-desc">Combine keyboard, mouse, monitor, screen, and A/V tests in one PDF.</div>
+      </a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; Runs 100% locally in your browser &middot; Read our <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
   </div>
 
   <script>

@@ -13,16 +13,42 @@ const breadcrumbSchema = {
     { "@type": "ListItem", position: 2, name: "Laptop Buying Checklist Generator", item: pageUrl },
   ],
 };
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What should I check first when buying a used or refurbished laptop?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Start with the display (dead pixels and backlight bleed), keyboard (every key and chatter), battery wear percentage via powercfg /batteryreport, BIOS/MDM lock status, and physical ports.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Is my inspection checklist saved if I open the linked tests?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Yes. Your Pass/Fail marks, model name, and seller notes are automatically saved in your browser's localStorage and linked tests open in a new tab.",
+      },
+    },
+  ],
+};
 ---
 
 <Base
   title="Laptop Buying Checklist Generator — New, Used & Refurbished"
   description="Interactive laptop inspection checklist for new, used, and refurbished laptops. Test display, keyboard, battery wear, ports, and export a PDF inspection report."
   canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
   loadPdf={true}
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
   <style>
@@ -314,6 +340,24 @@ const breadcrumbSchema = {
     </div>
 
     <div id="checklist-root"></div>
+
+    <div style="margin-top:2rem;">
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">Laptop Inspection Tips &amp; FAQ</h2>
+      <div class="meta-inputs" style="margin-bottom:1rem;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.3rem;">What should I check first on a used laptop?</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.6;">Check the screen for dead pixels/bleed, test every key, inspect battery wear via <code>powercfg /batteryreport</code>, and confirm no BIOS or MDM lock exists.</span>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.3rem;">Is my progress saved while testing?</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.6;">Yes. Every Pass/Fail status and note is saved locally in your browser, and linked hardware tests open in a new tab.</span>
+        </div>
+      </div>
+
+      <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+        Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; Works offline in your browser &middot; <a href="/full-diagnostic-report/" style="color:var(--accent);" data-astro-reload>Full PC Diagnostic Report</a> &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+      </p>
+    </div>
   </div>
 
   <script>
