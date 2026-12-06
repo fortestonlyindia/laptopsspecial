@@ -159,10 +159,17 @@ const faqSchema = {
 
       const glCvs = document.createElement("canvas");
       const gl = (glCvs.getContext("webgl2") || glCvs.getContext("webgl")) as WebGLRenderingContext | null;
+      const isWebGL2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
       let gpu = "Unavailable";
+      let gpuVendor = "Unavailable";
+      let maxTex = "—";
+      let glslVer = "—";
       if (gl) {
         const dbg = gl.getExtension("WEBGL_debug_renderer_info");
         gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+        gpuVendor = String(dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR));
+        maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) + " px";
+        glslVer = String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION));
       }
 
       const dpr = window.devicePixelRatio || 1;
@@ -170,24 +177,84 @@ const faqSchema = {
       const physH = Math.round(screen.height * dpr);
       const conn = (navigator as any).connection;
       let quotaStr = "Unavailable";
+      let usedStr = "—";
       if (navigator.storage?.estimate) {
         const est = await navigator.storage.estimate();
         if (est.quota) quotaStr = `${(est.quota / 1073741824).toFixed(1)} GB`;
+        if (est.usage !== undefined) usedStr = `${(est.usage / 1048576).toFixed(1)} MB`;
       }
+
+      let archStr = "Standard";
+      let osVerStr = (navigator as any).userAgentData?.platform || navigator.platform || "Unknown";
+      let browserVerStr = navigator.userAgent;
+      if ((navigator as any).userAgentData?.getHighEntropyValues) {
+        try {
+          const hev = await (navigator as any).userAgentData.getHighEntropyValues([
+            "architecture",
+            "bitness",
+            "platformVersion",
+            "fullVersionList",
+          ]);
+          if (hev.architecture) archStr = `${hev.architecture}${hev.bitness ? ` (${hev.bitness}-bit)` : ""}`;
+          if (hev.platformVersion) osVerStr = `${osVerStr} (Build ${hev.platformVersion})`;
+          if (Array.isArray(hev.fullVersionList) && hev.fullVersionList.length) {
+            browserVerStr = hev.fullVersionList
+              .filter((b: any) => !String(b.brand).includes("Not"))
+              .map((b: any) => `${b.brand} ${b.version}`)
+              .join(" · ") || browserVerStr;
+          }
+        } catch (e) {}
+      }
+
+      let mediaSummary = "Unavailable";
+      if (navigator.mediaDevices?.enumerateDevices) {
+        try {
+          const devs = await navigator.mediaDevices.enumerateDevices();
+          const cams = devs.filter((d) => d.kind === "videoinput").length;
+          const mics = devs.filter((d) => d.kind === "audioinput").length;
+          const spks = devs.filter((d) => d.kind === "audiooutput").length;
+          mediaSummary = `${cams} Camera(s) · ${mics} Mic(s) · ${spks} Speaker(s)`;
+        } catch (e) {}
+      }
+
+      const perfMem = (performance as any).memory;
+      const heapStr = perfMem
+        ? `${Math.round(perfMem.usedJSHeapSize / 1048576)} MB used / ${(perfMem.jsHeapSizeLimit / 1073741824).toFixed(1)} GB limit`
+        : "Not exposed in this browser";
+
+      const gamut = window.matchMedia("(color-gamut: rec2020)").matches
+        ? "Rec.2020"
+        : window.matchMedia("(color-gamut: p3)").matches
+          ? "Display-P3"
+          : "sRGB";
+      const hdrStr = window.matchMedia("(dynamic-range: high)").matches ? "HDR Supported" : "Standard (SDR)";
+      const themePref = window.matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light";
 
       const info: Record<string, string> = {
         "CPU Logical Cores": String(navigator.hardwareConcurrency || "Masked"),
-        "RAM Estimate": (navigator as any).deviceMemory ? `${(navigator as any).deviceMemory} GB+` : "Masked",
+        "CPU Architecture": archStr,
+        "RAM Estimate": (navigator as any).deviceMemory ? `${(navigator as any).deviceMemory} GB+ (browser cap 8 GB)` : "Masked",
+        "JS Heap Memory": heapStr,
+        "GPU Vendor": gpuVendor,
         "GPU Renderer": gpu,
-        "OS / Platform": (navigator as any).userAgentData?.platform || navigator.platform || "Unknown",
-        "Browser User-Agent": navigator.userAgent,
+        "WebGL & GLSL": gl ? `${isWebGL2 ? "WebGL 2.0" : "WebGL 1.0"} · ${glslVer}` : "Unsupported",
+        "Max GPU Texture": maxTex,
+        "WebGPU Support": "gpu" in navigator ? "Available" : "Not Available",
+        "OS / Platform": osVerStr,
+        "Browser Version": browserVerStr,
         "Screen Resolution": `${screen.width} × ${screen.height} (Physical ~${physW} × ${physH})`,
+        "Available Work Area": `${screen.availWidth} × ${screen.availHeight} px`,
+        "Viewport Size": `${window.innerWidth} × ${window.innerHeight} px`,
         "Device Pixel Ratio": `${dpr}x`,
-        "Color Depth / Gamut": `${screen.colorDepth}-bit${window.matchMedia("(color-gamut: p3)").matches ? " · Display-P3" : " · sRGB"}`,
-        "Touch Support": navigator.maxTouchPoints > 0 ? `Yes (${navigator.maxTouchPoints} points)` : "No (Mouse/Trackpad)",
-        "Network Type": conn ? `${(conn.effectiveType || "unknown").toUpperCase()}${conn.downlink ? ` (~${conn.downlink} Mbps)` : ""}` : "Online",
-        "Browser Storage Quota": quotaStr,
-        "Language & Timezone": `${navigator.language} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+        "Color Depth & Gamut": `${screen.colorDepth}-bit · ${gamut} · ${hdrStr}`,
+        "Screen Orientation": screen.orientation?.type || "Landscape",
+        "Media Devices Detected": mediaSummary,
+        "Touch & Pointer": navigator.maxTouchPoints > 0 ? `Touch (${navigator.maxTouchPoints} pts)` : "Mouse / Trackpad",
+        "Network Connection": conn ? `${(conn.effectiveType || "unknown").toUpperCase()}${conn.downlink ? ` · ~${conn.downlink} Mbps` : ""}${conn.rtt ? ` · ${conn.rtt}ms RTT` : ""}` : (navigator.onLine ? "Online" : "Offline"),
+        "Browser Storage": `${usedStr} used / ${quotaStr} quota`,
+        "WebAssembly & Workers": `${typeof WebAssembly === "object" ? "WASM Yes" : "No"} · ${typeof Worker === "function" ? "Workers Yes" : "No"}`,
+        "OS Theme Preference": `${themePref} mode`,
+        "Language & Timezone": `${navigator.language} (${(navigator.languages || []).slice(0, 3).join(", ")}) · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
       };
 
       grid.innerHTML = Object.entries(info)

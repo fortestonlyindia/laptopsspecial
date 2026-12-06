@@ -245,30 +245,83 @@ const faqSchema = {
         };
       `;
 
+      function runMainThreadFallback(ms: number): Promise<{ total: number; stab: number }> {
+        return new Promise((resolve) => {
+          const slices: number[] = [];
+          const end = performance.now() + ms;
+          function step() {
+            const sEnd = Math.min(end, performance.now() + 80);
+            let ops = 0;
+            while (performance.now() < sEnd) {
+              let x = 1.0001;
+              for (let i = 1; i < 4000; i++) x = Math.sin(x * i) + Math.sqrt(i + 1.5);
+              ops++;
+            }
+            slices.push(ops);
+            if (performance.now() < end) {
+              setTimeout(step, 0);
+            } else {
+              const mean = slices.reduce((a, b) => a + b, 0) / Math.max(1, slices.length);
+              const variance = slices.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, slices.length);
+              const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+              const stab = Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+              resolve({ total: slices.reduce((a, b) => a + b, 0), stab });
+            }
+          }
+          setTimeout(step, 0);
+        });
+      }
+
       function runWorkers(count: number, ms: number): Promise<{ total: number; stab: number }> {
         return new Promise((resolve) => {
-          const blob = new Blob([workerCode], { type: "application/javascript" });
-          const url = URL.createObjectURL(blob);
-          let done = 0;
-          let sum = 0;
-          const allSlices: number[] = [];
-          for (let i = 0; i < count; i++) {
-            const w = new Worker(url);
-            w.onmessage = (ev) => {
-              sum += ev.data.total;
-              allSlices.push(...ev.data.slices);
-              w.terminate();
-              done++;
-              if (done === count) {
-                URL.revokeObjectURL(url);
-                const mean = allSlices.reduce((a, b) => a + b, 0) / Math.max(1, allSlices.length);
-                const variance = allSlices.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, allSlices.length);
-                const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
-                const stab = Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
-                resolve({ total: sum, stab });
-              }
-            };
-            w.postMessage({ ms });
+          let settled = false;
+          let url = "";
+          const workers: Worker[] = [];
+          const cleanup = () => {
+            workers.forEach((w) => { try { w.terminate(); } catch (e) {} });
+            if (url) URL.revokeObjectURL(url);
+          };
+          const fallback = () => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            runMainThreadFallback(ms).then(resolve);
+          };
+
+          const watchdog = setTimeout(fallback, ms + 4000);
+          try {
+            const blob = new Blob([workerCode], { type: "application/javascript" });
+            url = URL.createObjectURL(blob);
+            let done = 0;
+            let sum = 0;
+            const allSlices: number[] = [];
+            for (let i = 0; i < count; i++) {
+              const w = new Worker(url);
+              workers.push(w);
+              w.onerror = () => {
+                clearTimeout(watchdog);
+                fallback();
+              };
+              w.onmessage = (ev) => {
+                sum += ev.data.total;
+                allSlices.push(...ev.data.slices);
+                done++;
+                if (done === count && !settled) {
+                  settled = true;
+                  clearTimeout(watchdog);
+                  cleanup();
+                  const mean = allSlices.reduce((a, b) => a + b, 0) / Math.max(1, allSlices.length);
+                  const variance = allSlices.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, allSlices.length);
+                  const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+                  const stab = Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+                  resolve({ total: sum, stab });
+                }
+              };
+              w.postMessage({ ms });
+            }
+          } catch (e) {
+            clearTimeout(watchdog);
+            fallback();
           }
         });
       }
