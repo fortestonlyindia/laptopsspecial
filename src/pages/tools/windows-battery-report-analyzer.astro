@@ -58,7 +58,7 @@ const faqSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
   </Fragment>
 
-  <style>
+  <style is:global>
     .hero {
       text-align: center;
       padding: 2.5rem 1.5rem 1.25rem;
@@ -477,7 +477,7 @@ const faqSchema = {
   </div>
 
   <script>
-    document.addEventListener("astro:page-load", () => {
+    function initBatteryAnalyzer() {
       const dropzone = document.getElementById("dropzone");
       const fileInput = document.getElementById("file-input") as HTMLInputElement | null;
       const btnChoose = document.getElementById("btn-choose-file");
@@ -485,7 +485,8 @@ const faqSchema = {
       const btnCopyCmd = document.getElementById("btn-copy-cmd");
       const resultsArea = document.getElementById("results-area");
 
-      if (!dropzone || !fileInput) return;
+      if (!dropzone || !fileInput || dropzone.dataset.init === "1") return;
+      dropzone.dataset.init = "1";
 
       let lastParsed: any = null;
 
@@ -692,6 +693,8 @@ const faqSchema = {
         a.click();
         URL.revokeObjectURL(url);
       });
-    });
+    }
+    if (document.readyState !== "loading") initBatteryAnalyzer();
+    document.addEventListener("astro:page-load", initBatteryAnalyzer);
   </script>
 </Base>

@@ -472,7 +472,7 @@ const faqSchema = {
   </div>
 
   <script>
-    document.addEventListener("astro:page-load", async () => {
+    async function initBatteryChecker() {
       const levelEl = document.getElementById("b-level");
       const statusEl = document.getElementById("b-status");
       const statusSub = document.getElementById("b-status-sub");
@@ -486,7 +486,8 @@ const faqSchema = {
       const dotEl = document.getElementById("b-dot") as HTMLElement | null;
       const unsupEl = document.getElementById("b-unsupported") as HTMLElement | null;
 
-      if (!levelEl) return;
+      if (!levelEl || levelEl.dataset.init === "1") return;
+      levelEl.dataset.init = "1";
 
       const nav = navigator as any;
       if (typeof nav.getBattery !== "function") {
@@ -592,6 +593,8 @@ const faqSchema = {
         if (dotEl) dotEl.style.background = "#ef4444";
         if (unsupEl) unsupEl.style.display = "block";
       }
-    });
+    }
+    if (document.readyState !== "loading") initBatteryChecker();
+    document.addEventListener("astro:page-load", initBatteryChecker);
   </script>
 </Base>
