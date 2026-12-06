@@ -614,6 +614,146 @@ const currentYear = new Date().getFullYear();
         padding: 0.35rem 0.5rem;
         font-size: 1.1rem;
       }
+      .nav-search-btn {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text2);
+        cursor: pointer;
+        height: 36px;
+        padding: 0 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: inherit;
+        font-size: 0.8rem;
+        transition: border-color 0.15s, color 0.15s;
+        flex-shrink: 0;
+      }
+      .nav-search-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .nav-search-kbd {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--bg3);
+        color: var(--muted);
+      }
+      @media (max-width: 780px) {
+        .nav-search-label,
+        .nav-search-kbd {
+          display: none;
+        }
+        .nav-search-btn {
+          width: 36px;
+          padding: 0;
+          justify-content: center;
+        }
+      }
+      .tool-search-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 12vh 1rem 1rem;
+      }
+      .tool-search-modal.open {
+        display: flex;
+      }
+      .tool-search-box {
+        width: 100%;
+        max-width: 560px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+      .tool-search-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .tool-search-input-wrap svg {
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+      #tool-search-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.95rem;
+      }
+      #tool-search-input::placeholder {
+        color: var(--muted);
+      }
+      .tool-search-esc {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        padding: 0.18rem 0.45rem;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .tool-search-results {
+        max-height: 55vh;
+        overflow-y: auto;
+        padding: 0.45rem;
+      }
+      .tool-search-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 8px;
+        text-decoration: none;
+        color: var(--text);
+        transition: background 0.12s;
+      }
+      .tool-search-item:hover,
+      .tool-search-item.active {
+        background: var(--bg3);
+      }
+      .tool-search-item-title {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .tool-search-item-desc {
+        font-size: 0.76rem;
+        color: var(--muted);
+        margin-top: 0.12rem;
+      }
+      .tool-search-item-cat {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: var(--accent);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .tool-search-empty {
+        padding: 1.5rem 1rem;
+        text-align: center;
+        font-size: 0.86rem;
+        color: var(--muted);
+      }
     </style>
   </head>
   <body>
@@ -742,6 +882,17 @@ const currentYear = new Date().getFullYear();
             <li><a href="/blog/" data-astro-reload>Blog</a></li>
           </ul>
           <button
+            type="button"
+            class="nav-search-btn"
+            id="nav-search-btn"
+            aria-label="Search tools (Ctrl+K)"
+            title="Search tools (Ctrl+K)"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span class="nav-search-label">Search tools</span>
+            <span class="nav-search-kbd">Ctrl K</span>
+          </button>
+          <button
             class="theme-btn"
             id="theme-btn"
             aria-label="Toggle dark and light mode"
@@ -762,6 +913,29 @@ const currentYear = new Date().getFullYear();
     </nav>
 
     <main id="main-content"><slot /></main>
+
+    <div
+      class="tool-search-modal"
+      id="tool-search-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search diagnostic tools"
+      hidden
+    >
+      <div class="tool-search-box">
+        <div class="tool-search-input-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            type="search"
+            id="tool-search-input"
+            placeholder="Search tools (e.g. speed, cpu, gpu, ram, ssd, battery, mouse)..."
+            autocomplete="off"
+          />
+          <button type="button" class="tool-search-esc" id="tool-search-close">ESC</button>
+        </div>
+        <div class="tool-search-results" id="tool-search-results"></div>
+      </div>
+    </div>
 
     <footer>
       <div class="footer-inner">
@@ -875,6 +1049,124 @@ const currentYear = new Date().getFullYear();
         } catch (e) {}
       }
 
+      function initToolSearch() {
+        const btn = document.getElementById("nav-search-btn");
+        const modal = document.getElementById("tool-search-modal");
+        const input = document.getElementById("tool-search-input") as HTMLInputElement | null;
+        const resultsEl = document.getElementById("tool-search-results");
+        const closeBtn = document.getElementById("tool-search-close");
+        if (!btn || !modal || !input || !resultsEl) return;
+
+        const TOOL_CATALOG = [
+          { name: "Internet Speed Test", url: "/tools/internet-speed-test/", cat: "Network", desc: "Download/upload Mbps, ping, jitter & packet loss", kw: "wifi broadband mbps latency ping jitter upload download" },
+          { name: "CPU Benchmark Tester", url: "/tools/cpu-benchmark-tester/", cat: "Processor", desc: "Single-core, multi-core & stability benchmark", kw: "processor core thread single multi benchmark score" },
+          { name: "GPU & WebGL Benchmark", url: "/tools/gpu-benchmark-webgl-test/", cat: "Graphics", desc: "WebGL2 3D stress test, FPS & GPU renderer info", kw: "graphics card video webgl fps 1% low nvidia amd" },
+          { name: "RAM Performance Tester", url: "/tools/ram-performance-test/", cat: "Memory", desc: "Memory allocation, read/write GB/s & heap limit", kw: "memory gb/s allocation heap bandwidth" },
+          { name: "SSD & Storage Speed Tester", url: "/tools/ssd-storage-speed-test/", cat: "Storage", desc: "Sequential read/write & random 4KB I/O speed", kw: "disk drive nvme sata opfs read write iops" },
+          { name: "PC System Info Checker", url: "/tools/pc-system-info-checker/", cat: "System", desc: "CPU cores, RAM, GPU, OS, screen & 1-click report", kw: "specs hardware details device info browser os" },
+          { name: "Keyboard Tester", url: "/tools/keyboard-latency-tester/", cat: "Input", desc: "104-key rollover, stuck keys & response latency", kw: "keys nkro ghosting mechanical latency switch" },
+          { name: "Mouse Rate Test", url: "/tools/mouse-rate-test/", cat: "Input", desc: "Polling rate Hz, click latency, jitter & CSV export", kw: "polling hz dpi click latency cursor" },
+          { name: "Monitor Refresh Rate Test", url: "/tools/monitor-refresh-rate-test/", cat: "Display", desc: "Real Hz, frame pacing & VRR motion clarity", kw: "hz fps vsync vrr freesync gsync display" },
+          { name: "Screen Test", url: "/tools/screen-test/", cat: "Display", desc: "Dead/stuck pixels, backlight bleed & color uniformity", kw: "dead pixel stuck backlight bleed rgb lcd oled" },
+          { name: "Webcam, Mic & Speaker Test", url: "/tools/webcam-mic-speaker-test/", cat: "Audio/Video", desc: "Camera FPS, mic waveform & left/right speakers", kw: "camera video microphone audio stereo sound" },
+          { name: "Image Metadata Cleaner", url: "/tools/image-metadata-cleaner/", cat: "Privacy", desc: "Inspect & strip EXIF, GPS & camera data locally", kw: "exif gps photo privacy strip cleaner" },
+          { name: "Battery Health Checker", url: "/tools/battery-health-checker/", cat: "Power", desc: "Live charge %, AC adapter & drain rate monitor", kw: "laptop battery percentage charging drain power" },
+          { name: "Windows Battery Report Analyzer", url: "/tools/windows-battery-report-analyzer/", cat: "Power", desc: "Parse powercfg battery-report.html for wear %", kw: "powercfg wear mwh cycle count battery health" },
+          { name: "Full Diagnostic Report", url: "/full-diagnostic-report/", cat: "Report", desc: "Combined PC health score & PDF/JSON export", kw: "all tests summary pdf export score" },
+        ];
+
+        let activeIdx = 0;
+        let filtered = TOOL_CATALOG;
+
+        const render = () => {
+          const q = input.value.trim().toLowerCase();
+          filtered = q
+            ? TOOL_CATALOG.filter((t) => `${t.name} ${t.cat} ${t.desc} ${t.kw}`.toLowerCase().includes(q))
+            : TOOL_CATALOG;
+          activeIdx = Math.min(activeIdx, Math.max(0, filtered.length - 1));
+          if (!filtered.length) {
+            resultsEl.innerHTML = '<div class="tool-search-empty">No matching tools found. Try "speed", "cpu", "gpu", "battery", or "mouse".</div>';
+            return;
+          }
+          resultsEl.innerHTML = filtered
+            .map((t, i) => `
+              <a href="${t.url}" class="tool-search-item${i === activeIdx ? " active" : ""}" data-astro-reload>
+                <div>
+                  <div class="tool-search-item-title">${t.name}</div>
+                  <div class="tool-search-item-desc">${t.desc}</div>
+                </div>
+                <span class="tool-search-item-cat">${t.cat}</span>
+              </a>
+            `)
+            .join("");
+        };
+
+        const openModal = () => {
+          modal.hidden = false;
+          modal.classList.add("open");
+          input.value = "";
+          activeIdx = 0;
+          render();
+          setTimeout(() => input.focus(), 10);
+        };
+
+        const closeModal = () => {
+          modal.classList.remove("open");
+          modal.hidden = true;
+        };
+
+        btn.onclick = openModal;
+        if (closeBtn) closeBtn.onclick = closeModal;
+        modal.onclick = (e) => {
+          if (e.target === modal) closeModal();
+        };
+
+        input.oninput = () => {
+          activeIdx = 0;
+          render();
+        };
+
+        input.onkeydown = (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (filtered.length) {
+              activeIdx = (activeIdx + 1) % filtered.length;
+              render();
+              resultsEl.children[activeIdx]?.scrollIntoView({ block: "nearest" });
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (filtered.length) {
+              activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+              render();
+              resultsEl.children[activeIdx]?.scrollIntoView({ block: "nearest" });
+            }
+          } else if (e.key === "Enter" && filtered[activeIdx]) {
+            e.preventDefault();
+            window.location.href = filtered[activeIdx].url;
+          } else if (e.key === "Escape") {
+            closeModal();
+          }
+        };
+
+        if (!(window as any).__lsSearchKeyBound) {
+          (window as any).__lsSearchKeyBound = true;
+          document.addEventListener("keydown", (e) => {
+            const tag = (document.activeElement?.tagName || "").toLowerCase();
+            const isTyping = tag === "input" || tag === "textarea" || (document.activeElement as HTMLElement)?.isContentEditable;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+              e.preventDefault();
+              modal.classList.contains("open") ? closeModal() : openModal();
+            } else if (e.key === "/" && !isTyping && !modal.classList.contains("open")) {
+              e.preventDefault();
+              openModal();
+            } else if (e.key === "Escape" && modal.classList.contains("open")) {
+              closeModal();
+            }
+          });
+        }
+      }
+
       function initAll() {
         initThemeSync();
         initBackToTop();
@@ -884,6 +1176,7 @@ const currentYear = new Date().getFullYear();
         initAdsRefresh();
         initNavScrollHide();
         initToolsDropdown();
+        initToolSearch();
       }
 
       document.addEventListener("astro:page-load", initAll);
