@@ -33,9 +33,8 @@ export const GET: APIRoute = async () => {
 - [Image Metadata Cleaner](https://laptopsspecial.com/tools/image-metadata-cleaner/): Inspect and strip EXIF, GPS, and C2PA metadata from images locally in the browser.
 - [Battery Health Checker](https://laptopsspecial.com/tools/battery-health-checker/): Live browser Battery Status API checker for charge %, AC detection, and drain rate.
 - [Windows Battery Report Analyzer](https://laptopsspecial.com/tools/windows-battery-report-analyzer/): Client-side parser for Windows powercfg /batteryreport HTML files showing exact wear %, mWh capacity, and cycle count.
-- [Laptop Buying Checklist Generator](https://laptopsspecial.com/tools/laptop-buying-checklist/): Interactive inspection checklist for new, used, and refurbished laptops with PDF export.
 - [Full PC Diagnostic Report](https://laptopsspecial.com/full-diagnostic-report/): Combined hardware health score and PDF report across all browser tests.
-- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all 9 diagnostic tools with FAQs on browser-based hardware testing.
+- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all 8 diagnostic tools with FAQs on browser-based hardware testing.
 
 ## Measurement Limitations
 

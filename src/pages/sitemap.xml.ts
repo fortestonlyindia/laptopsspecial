@@ -15,7 +15,6 @@ export const GET: APIRoute = async () => {
     "https://laptopsspecial.com/tools/image-metadata-cleaner/",
     "https://laptopsspecial.com/tools/battery-health-checker/",
     "https://laptopsspecial.com/tools/windows-battery-report-analyzer/",
-    "https://laptopsspecial.com/tools/laptop-buying-checklist/",
     "https://laptopsspecial.com/how-accurate-are-these-tests/",
     "https://laptopsspecial.com/how-to-check-backlight-bleed/",
     "https://laptopsspecial.com/webcam-mic-speaker-test-guide/",

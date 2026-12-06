@@ -101,17 +101,6 @@ const tools = [
     tags: ["Wear %", "Cycle count", "mWh history"],
     cta: "Analyze Report",
   },
-  {
-    id: "checklist",
-    name: "Laptop Buying Checklist",
-    url: "/tools/laptop-buying-checklist/",
-    color: "#c084fc",
-    badge: "New & Used PCs",
-    description:
-      "Interactive inspection checklist for new, used, or refurbished laptops with linked hardware tests and one-click PDF export.",
-    tags: ["Used laptop", "Presets", "PDF export"],
-    cta: "Build Checklist",
-  },
 ];
 
 const toolIcons: Record<string, string> = {
@@ -131,8 +120,6 @@ const toolIcons: Record<string, string> = {
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M7 12h6"/></svg>',
   batteryReport:
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15h6"/></svg>',
-  checklist:
-    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
 };
 
 // CollectionPage + ItemList schema — @id references point at the real
@@ -196,12 +183,6 @@ const collectionSchema = {
         position: 8,
         url: `${siteUrl}tools/windows-battery-report-analyzer/#webapp`,
         name: "Windows Battery Report Analyzer",
-      },
-      {
-        "@type": "ListItem",
-        position: 9,
-        url: `${siteUrl}tools/laptop-buying-checklist/#webapp`,
-        name: "Laptop Buying Checklist Generator",
       },
     ],
   },
@@ -348,15 +329,10 @@ const faqSchema = {
       margin: 0 auto;
       padding: 1rem 1.5rem 3rem;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 1.25rem;
     }
-    @media (max-width: 960px) {
-      .tool-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    @media (max-width: 620px) {
+    @media (max-width: 680px) {
       .tool-grid {
         grid-template-columns: 1fr;
       }
@@ -830,7 +806,7 @@ const faqSchema = {
       metrics, honest browser limits, zero downloads.
     </p>
     <div class="hero-actions">
-      <a href="#tools" class="hero-cta-primary">Browse All 9 Tools</a>
+      <a href="#tools" class="hero-cta-primary">Browse All 8 Tools</a>
       <a href="/full-diagnostic-report/" class="hero-cta-secondary" data-astro-reload>View Full PC Report</a>
     </div>
   </div>
@@ -851,6 +827,21 @@ const faqSchema = {
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
       Free, no account needed
     </span>
+  </div>
+
+  <div style="display:flex; justify-content:center; padding: 0 1.5rem 0.75rem;">
+    <a
+      href="https://www.producthunt.com/products/laptops-special?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-laptops-special"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <img
+        alt="Laptops Special - Free browser tools to test your keyboard, mouse & monitor | Product Hunt"
+        width="250"
+        height="54"
+        src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1231570&theme=dark&t=1787638786083"
+      />
+    </a>
   </div>
 
   <div class="tool-grid" id="tools">
