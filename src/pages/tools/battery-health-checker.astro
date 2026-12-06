@@ -509,18 +509,47 @@ const faqSchema = {
         }
 
         function update() {
+          const isLikelySpoofed =
+            bat.level === 1 &&
+            bat.charging === true &&
+            bat.chargingTime === 0 &&
+            bat.dischargingTime === Infinity;
+
           const pct = Math.round(bat.level * 100);
           if (levelEl) levelEl.textContent = `${pct}%`;
           if (overlayEl) overlayEl.textContent = `${pct}%`;
           if (fillEl) {
             fillEl.style.width = `${pct}%`;
-            fillEl.style.background =
-              pct <= 20
+            fillEl.style.background = isLikelySpoofed
+              ? "#f59e0b"
+              : pct <= 20
                 ? "#ef4444"
                 : pct <= 45
                   ? "#f59e0b"
                   : "linear-gradient(90deg, #22c55e, #00d4ff)";
           }
+
+          if (isLikelySpoofed) {
+            if (statusEl) statusEl.textContent = "Masked / Spoofed";
+            if (statusSub) statusSub.textContent = "browser privacy mode";
+            if (timeEl) timeEl.textContent = "Unavailable";
+            if (timeSub) timeSub.textContent = "blocked by browser";
+            if (rateEl) rateEl.textContent = "Blocked";
+            if (rateSub) rateSub.textContent = "use report analyzer";
+            if (apiText) apiText.textContent = "Browser returned spoofed 100% value";
+            if (dotEl) dotEl.style.background = "#f59e0b";
+            if (unsupEl) {
+              unsupEl.style.display = "block";
+              unsupEl.innerHTML =
+                '<strong>Your Browser Is Masking Real Battery Data (Showing Generic 100%)</strong><br />' +
+                'Privacy browsers (like Brave) and strict browser/extension settings spoof <code>navigator.getBattery()</code> to always return <code>100% / Charging</code> to prevent fingerprinting. ' +
+                'To check your actual battery percentage, wear %, and cycle count, use our ' +
+                '<a href="/tools/windows-battery-report-analyzer/" style="color:var(--accent);font-weight:700;" data-astro-reload>Windows Battery Report Analyzer</a>.';
+            }
+            return;
+          }
+
+          if (unsupEl) unsupEl.style.display = "none";
 
           if (bat.charging) {
             if (statusEl) statusEl.textContent = "Charging";

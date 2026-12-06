@@ -518,7 +518,8 @@ const faqSchema = {
       });
 
       function parseMwh(text: string): number | null {
-        const m = text.replace(/,/g, "").match(/(\d+)\s*mWh/i);
+        const cleaned = text.replace(/[\u00a0,\s.]/g, "");
+        const m = cleaned.match(/(\d+)\s*m(?:Wh|Ah)/i);
         return m ? parseInt(m[1], 10) : null;
       }
 
