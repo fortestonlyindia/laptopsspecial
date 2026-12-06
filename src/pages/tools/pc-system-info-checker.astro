@@ -1,0 +1,235 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/pc-system-info-checker/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "PC System Information Checker", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "What hardware details can a browser detect safely?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Modern browsers expose logical CPU threads, an estimated RAM tier (capped at 8 GB), WebGL GPU renderer, screen resolution and scaling, OS/browser platform, network type, and browser storage quota.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Is my system information sent to any server?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. All hardware and browser checks run locally on your device, and you can export the summary as a PDF or JSON file.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="PC System Information Checker — CPU, RAM, GPU, OS & Screen Specs"
+  description="Check your PC CPU cores, RAM estimate, GPU renderer, OS/browser version, screen resolution, and generate a one-click PDF or JSON system report."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+  loadPdf={true}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #38bdf8; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .action-bar {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between;
+      gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.25rem;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; font-family: var(--font-display); font-size: 0.82rem; font-weight: 700; padding: 0.55rem 1.15rem; border-radius: 8px; cursor: pointer; }
+    .btn-sm { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; }
+
+    .sys-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; margin-bottom: 1.5rem; }
+    .sys-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; }
+    .sys-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 700; margin-bottom: 0.25rem; }
+    .sys-v { font-family: var(--font-mono); font-size: 0.86rem; font-weight: 600; color: var(--text); word-break: break-word; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#38bdf8;display:inline-block;" aria-hidden="true"></span>
+      Instant Hardware &amp; Browser Snapshot
+    </div>
+    <h1>PC System <span>Information Checker</span></h1>
+    <p>
+      View your CPU threads, RAM estimate, GPU renderer, screen resolution, OS,
+      and browser details—and export a one-click system report.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="action-bar">
+      <span style="font-size:0.86rem;font-weight:700;color:var(--text);">One-Click System Report</span>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-sys-pdf">Download PDF Report</button>
+        <button class="btn-sm" id="btn-sys-copy">Copy Summary</button>
+        <button class="btn-sm" id="btn-sys-json">Export JSON</button>
+      </div>
+    </div>
+
+    <div class="sys-grid" id="sys-grid"></div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Instant Detection</div><div class="info-card-desc">Your hardware and browser specs load automatically—no installs or permissions required.</div></div>
+      <div class="info-card"><div class="info-card-title">2. Export or Share</div><div class="info-card-desc">Click Download PDF or Copy Summary for troubleshooting or verifying a used PC.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      Queries standard browser APIs including <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>Navigator</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Screen" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>Screen</code></a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGLRenderingContext" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">WebGL</a> locally without sending telemetry to any server.
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Logical CPU Cores</div><div class="info-card-desc">Total hardware threads (e.g., an 8-core / 16-thread CPU reports 16).</div></div>
+      <div class="info-card"><div class="info-card-title">RAM Estimate</div><div class="info-card-desc">Browsers cap <code>deviceMemory</code> at 8 GB+ for privacy; 8 GB means 8 GB or more.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Screen resolution looks lower than 4K</div><div class="info-card-desc">Windows DPI scaling (e.g., 150%) scales CSS pixels; multiply by Device Pixel Ratio for physical pixels.</div></div>
+      <div class="info-card"><div class="info-card-title">GPU shows Intel/AMD instead of NVIDIA</div><div class="info-card-desc">Laptops route browsers to integrated graphics to save battery by default.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Is any data uploaded?</div><div class="info-card-desc">No. Everything runs locally inside your browser.</div></div>
+      <div class="info-card"><div class="info-card-title">Can a browser read my exact CPU model name?</div><div class="info-card-desc">No—for privacy, browsers only expose thread count and architecture, not the exact model string.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/cpu-benchmark-tester/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">CPU Benchmark Tester &rarr;</div><div class="info-card-desc">Measure single-core and multi-core processor speed.</div></a>
+      <a href="/tools/gpu-benchmark-webgl-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">GPU &amp; WebGL Benchmark &rarr;</div><div class="info-card-desc">Test 3D FPS and WebGL capabilities.</div></a>
+      <a href="/full-diagnostic-report/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">Full PC Diagnostic Report &rarr;</div><div class="info-card-desc">Combined hardware health score across all tests.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    async function initSysInfo() {
+      const grid = document.getElementById("sys-grid");
+      if (!grid || grid.dataset.init === "1") return;
+      grid.dataset.init = "1";
+
+      const glCvs = document.createElement("canvas");
+      const gl = (glCvs.getContext("webgl2") || glCvs.getContext("webgl")) as WebGLRenderingContext | null;
+      let gpu = "Unavailable";
+      if (gl) {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        gpu = String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      }
+
+      const dpr = window.devicePixelRatio || 1;
+      const physW = Math.round(screen.width * dpr);
+      const physH = Math.round(screen.height * dpr);
+      const conn = (navigator as any).connection;
+      let quotaStr = "Unavailable";
+      if (navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est.quota) quotaStr = `${(est.quota / 1073741824).toFixed(1)} GB`;
+      }
+
+      const info: Record<string, string> = {
+        "CPU Logical Cores": String(navigator.hardwareConcurrency || "Masked"),
+        "RAM Estimate": (navigator as any).deviceMemory ? `${(navigator as any).deviceMemory} GB+` : "Masked",
+        "GPU Renderer": gpu,
+        "OS / Platform": (navigator as any).userAgentData?.platform || navigator.platform || "Unknown",
+        "Browser User-Agent": navigator.userAgent,
+        "Screen Resolution": `${screen.width} × ${screen.height} (Physical ~${physW} × ${physH})`,
+        "Device Pixel Ratio": `${dpr}x`,
+        "Color Depth / Gamut": `${screen.colorDepth}-bit${window.matchMedia("(color-gamut: p3)").matches ? " · Display-P3" : " · sRGB"}`,
+        "Touch Support": navigator.maxTouchPoints > 0 ? `Yes (${navigator.maxTouchPoints} points)` : "No (Mouse/Trackpad)",
+        "Network Type": conn ? `${(conn.effectiveType || "unknown").toUpperCase()}${conn.downlink ? ` (~${conn.downlink} Mbps)` : ""}` : "Online",
+        "Browser Storage Quota": quotaStr,
+        "Language & Timezone": `${navigator.language} · ${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+      };
+
+      grid.innerHTML = Object.entries(info)
+        .map(([k, v]) => `<div class="sys-card"><div class="sys-k">${k}</div><div class="sys-v">${v}</div></div>`)
+        .join("");
+
+      document.getElementById("btn-sys-copy")?.addEventListener("click", () => {
+        const txt = Object.entries(info).map(([k, v]) => `${k}: ${v}`).join("\n");
+        navigator.clipboard?.writeText(txt);
+      });
+
+      document.getElementById("btn-sys-json")?.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(info, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `system-info-${Date.now()}.json`; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btn-sys-pdf")?.addEventListener("click", () => {
+        const jsPDFLib = (window as any).jspdf;
+        if (!jsPDFLib?.jsPDF) { alert("PDF generator loading — try again in a second."); return; }
+        const { jsPDF } = jsPDFLib;
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+        let y = 48;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(16);
+        doc.text("Laptops Special — PC System Information Report", 44, y);
+        y += 22;
+        doc.setFont("helvetica", "normal"); doc.setFontSize(9.5);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 44, y);
+        y += 22;
+        for (const [k, v] of Object.entries(info)) {
+          if (y > 760) { doc.addPage(); y = 48; }
+          doc.setFont("helvetica", "bold"); doc.text(`${k}:`, 44, y);
+          doc.setFont("helvetica", "normal");
+          const lines = doc.splitTextToSize(v, 360);
+          doc.text(lines, 190, y);
+          y += Math.max(16, lines.length * 13);
+        }
+        doc.save(`pc-system-info-${Date.now()}.pdf`);
+      });
+    }
+    if (document.readyState !== "loading") initSysInfo();
+    document.addEventListener("astro:page-load", initSysInfo);
+  </script>
+</Base>

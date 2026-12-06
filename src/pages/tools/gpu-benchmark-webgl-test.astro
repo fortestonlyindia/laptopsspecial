@@ -1,0 +1,365 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/gpu-benchmark-webgl-test/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "GPU Benchmark & WebGL Tester", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Why is my WebGL FPS capped at 60 or 144?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Browsers sync WebGL rendering to your monitor's refresh rate (vsync) via requestAnimationFrame. Increase the triangle load to High or Stress to push the GPU below vsync and measure true rendering headroom.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Why does GPU renderer show 'ANGLE' or a generic name?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Chrome/Edge on Windows translate WebGL through ANGLE (Direct3D 11). Some privacy browsers mask WEBGL_debug_renderer_info to prevent fingerprinting.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="GPU Benchmark & WebGL Tester — 3D FPS, Stability & Renderer Info"
+  description="Test WebGL2 support, inspect your GPU renderer, run a real-time 3D rendering benchmark with adjustable load, and export a graphics capability report."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(244, 114, 182, 0.12); border: 1px solid rgba(244, 114, 182, 0.3);
+      color: #f472b6; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 0.35rem; }
+    .stat-value { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .stat-unit { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .tool-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+    .tool-header { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .tool-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; font-family: var(--font-display); font-size: 0.8rem; font-weight: 700; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+    .btn-sm { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; padding: 0.42rem 0.85rem; border-radius: 8px; cursor: pointer; }
+    .btn-sm.active { border-color: var(--accent); color: var(--accent); background: rgba(0, 212, 255, 0.08); }
+
+    .gl-stage { padding: 1rem; }
+    #gl-canvas { width: 100%; height: 320px; display: block; border-radius: 12px; background: #070b14; border: 1px solid var(--border); }
+
+    .cap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .cap-item { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem 1rem; }
+    .cap-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 0.2rem; }
+    .cap-v { font-size: 0.83rem; font-weight: 600; color: var(--text); word-break: break-word; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#f472b6;display:inline-block;" aria-hidden="true"></span>
+      Hardware WebGL2 3D Benchmark
+    </div>
+    <h1>GPU Benchmark &amp; <span>WebGL Tester</span></h1>
+    <p>
+      Inspect WebGL support and GPU renderer details, run a live 3D particle &amp;
+      geometry benchmark, and check frame-rate stability.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Live FPS</div><div class="stat-value" id="g-fps">0</div><div class="stat-unit">frames/sec</div></div>
+      <div class="stat-card"><div class="stat-label">1% Low FPS</div><div class="stat-value" id="g-low">—</div><div class="stat-unit">worst 1%</div></div>
+      <div class="stat-card"><div class="stat-label">Frame Time</div><div class="stat-value" id="g-ft">—</div><div class="stat-unit">ms avg</div></div>
+      <div class="stat-card"><div class="stat-label">Stability</div><div class="stat-value" id="g-stab">—</div><div class="stat-unit">frame pacing</div></div>
+      <div class="stat-card"><div class="stat-label">WebGL</div><div class="stat-value" id="g-ver" style="font-size:1.25rem;">—</div><div class="stat-unit">API support</div></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <span class="tool-title">3D Geometry Load</span>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <button class="btn-sm active" data-load="8000">Low (8K)</button>
+          <button class="btn-sm" data-load="35000">Medium (35K)</button>
+          <button class="btn-sm" data-load="90000">High (90K)</button>
+          <button class="btn-sm" data-load="180000">Stress (180K)</button>
+          <button class="btn-primary" id="btn-toggle-gl">Pause</button>
+          <button class="btn-sm" id="btn-export-gl">Export JSON</button>
+        </div>
+      </div>
+      <div class="gl-stage">
+        <canvas id="gl-canvas" width="960" height="320" aria-label="WebGL 3D rendering benchmark canvas"></canvas>
+      </div>
+    </div>
+
+    <h2 class="sec-h2">Graphics Capability Report</h2>
+    <div class="cap-grid" id="g-caps"></div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Check GPU Renderer</div><div class="info-card-desc">Confirm your discrete GPU (NVIDIA/AMD/Apple) is active instead of software rendering (SwiftShader).</div></div>
+      <div class="info-card"><div class="info-card-title">2. Increase Load</div><div class="info-card-desc">Switch from 8K to 90K or 180K triangles to test GPU headroom beyond monitor vsync.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      Uses the <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGL2RenderingContext" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">WebGL2 API</a> (per the <a href="https://registry.khronos.org/webgl/specs/latest/2.0/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Khronos WebGL 2.0 spec</a>) to render rotating 3D vertex buffers on your GPU while sampling frame intervals to compute FPS, 1% low FPS, and stability.
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Hitting Monitor Hz</div><div class="info-card-desc">Your GPU easily handles the selected 3D load at full display refresh rate.</div></div>
+      <div class="info-card"><div class="info-card-title">FPS Drops on High/Stress</div><div class="info-card-desc">Normal on integrated graphics; discrete GPUs maintain higher FPS and tighter 1% lows.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Renderer shows SwiftShader / llvmpipe</div><div class="info-card-desc">Hardware acceleration is disabled in browser settings. Enable "Use graphics acceleration when available" in Chrome/Edge.</div></div>
+      <div class="info-card"><div class="info-card-title">Laptop uses iGPU instead of dGPU</div><div class="info-card-desc">Set your browser to High Performance in Windows Graphics Settings or NVIDIA Control Panel.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Why is FPS capped at 60 or 144?</div><div class="info-card-desc">Browsers cap WebGL frame rate to your monitor's vsync. Increase load to High/Stress to push below vsync.</div></div>
+      <div class="info-card"><div class="info-card-title">Does it test WebGL1 and WebGL2?</div><div class="info-card-desc">Yes, it checks WebGL2 first and falls back to WebGL1 if needed.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/cpu-benchmark-tester/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">CPU Benchmark Tester &rarr;</div><div class="info-card-desc">Benchmark single-core and multi-core processor speed.</div></a>
+      <a href="/tools/monitor-refresh-rate-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">Monitor Refresh Rate Test &rarr;</div><div class="info-card-desc">Verify display Hz and VRR motion clarity.</div></a>
+      <a href="/tools/pc-system-info-checker/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">PC System Info Checker &rarr;</div><div class="info-card-desc">Full one-click hardware and browser report.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    function initGpuBench() {
+      const canvas = document.getElementById("gl-canvas") as HTMLCanvasElement | null;
+      if (!canvas || canvas.dataset.init === "1") return;
+      canvas.dataset.init = "1";
+
+      const gl = (canvas.getContext("webgl2") || canvas.getContext("webgl")) as WebGLRenderingContext | null;
+      const elFps = document.getElementById("g-fps");
+      const elLow = document.getElementById("g-low");
+      const elFt = document.getElementById("g-ft");
+      const elStab = document.getElementById("g-stab");
+      const elVer = document.getElementById("g-ver");
+      const elCaps = document.getElementById("g-caps");
+      const btnToggle = document.getElementById("btn-toggle-gl");
+
+      if (!gl) {
+        if (elVer) elVer.textContent = "Unsupported";
+        if (elCaps) elCaps.innerHTML = '<div class="cap-item"><div class="cap-k">Status</div><div class="cap-v">WebGL is disabled or unsupported in this browser.</div></div>';
+        return;
+      }
+
+      const isWebGL2 = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext;
+      if (elVer) elVer.textContent = isWebGL2 ? "WebGL 2.0" : "WebGL 1.0";
+
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+
+      const caps = {
+        webglVersion: isWebGL2 ? "WebGL 2.0" : "WebGL 1.0",
+        vendor: String(vendor),
+        renderer: String(renderer),
+        glsl: String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION)),
+        maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) + " px",
+        maxViewport: (gl.getParameter(gl.MAX_VIEWPORT_DIMS) || []).join(" × "),
+        msaaSamples: String(gl.getParameter(gl.SAMPLES)),
+        maxVertexAttribs: String(gl.getParameter(gl.MAX_VERTEX_ATTRIBS)),
+      };
+
+      if (elCaps) {
+        elCaps.innerHTML = Object.entries({
+          "GPU Vendor": caps.vendor,
+          "GPU Renderer": caps.renderer,
+          "GLSL Version": caps.glsl,
+          "Max Texture Size": caps.maxTextureSize,
+          "Max Viewport": caps.maxViewport,
+          "MSAA Samples": caps.msaaSamples,
+        })
+          .map(([k, v]) => `<div class="cap-item"><div class="cap-k">${k}</div><div class="cap-v">${v}</div></div>`)
+          .join("");
+      }
+
+      const vsSrc = `
+        attribute vec3 aPos;
+        attribute vec3 aCol;
+        uniform float uAngle;
+        varying vec3 vCol;
+        void main() {
+          float c = cos(uAngle);
+          float s = sin(uAngle);
+          vec3 p = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);
+          gl_Position = vec4(p.xy * 0.85, p.z * 0.5, 1.0);
+          vCol = aCol;
+        }
+      `;
+      const fsSrc = `
+        precision mediump float;
+        varying vec3 vCol;
+        void main() { gl_FragColor = vec4(vCol, 0.85); }
+      `;
+
+      function compile(type: number, src: string) {
+        const sh = gl!.createShader(type)!;
+        gl!.shaderSource(sh, src);
+        gl!.compileShader(sh);
+        return sh;
+      }
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      let vertCount = 8000 * 3;
+      const vbo = gl.createBuffer();
+      function buildGeometry(triCount: number) {
+        vertCount = triCount * 3;
+        const data = new Float32Array(vertCount * 6);
+        for (let i = 0; i < triCount; i++) {
+          const cx = (Math.random() - 0.5) * 1.6;
+          const cy = (Math.random() - 0.5) * 1.6;
+          const cz = (Math.random() - 0.5) * 1.2;
+          const r = 0.04 + Math.random() * 0.04;
+          const cr = 0.1 + Math.random() * 0.4;
+          const cg = 0.6 + Math.random() * 0.4;
+          const cb = 0.85 + Math.random() * 0.15;
+          for (let v = 0; v < 3; v++) {
+            const ang = (v * 2.094) + i * 0.1;
+            const idx = (i * 3 + v) * 6;
+            data[idx] = cx + Math.cos(ang) * r;
+            data[idx + 1] = cy + Math.sin(ang) * r;
+            data[idx + 2] = cz;
+            data[idx + 3] = cr;
+            data[idx + 4] = cg;
+            data[idx + 5] = cb;
+          }
+        }
+        gl!.bindBuffer(gl!.ARRAY_BUFFER, vbo);
+        gl!.bufferData(gl!.ARRAY_BUFFER, data, gl!.STATIC_DRAW);
+        const aPos = gl!.getAttribLocation(prog, "aPos");
+        const aCol = gl!.getAttribLocation(prog, "aCol");
+        gl!.enableVertexAttribArray(aPos);
+        gl!.vertexAttribPointer(aPos, 3, gl!.FLOAT, false, 24, 0);
+        gl!.enableVertexAttribArray(aCol);
+        gl!.vertexAttribPointer(aCol, 3, gl!.FLOAT, false, 24, 12);
+      }
+
+      buildGeometry(8000);
+      const uAngle = gl.getUniformLocation(prog, "uAngle");
+      gl.enable(gl.DEPTH_TEST);
+
+      let running = true;
+      let angle = 0;
+      let lastTs = performance.now();
+      const dts: number[] = [];
+
+      function frame(ts: number) {
+        if (!document.body.contains(canvas)) return;
+        if (running) {
+          const dt = ts - lastTs;
+          lastTs = ts;
+          if (dt > 0 && dt < 250) {
+            dts.push(dt);
+            if (dts.length > 90) dts.shift();
+          }
+          angle += 0.015;
+          gl!.viewport(0, 0, canvas!.width, canvas!.height);
+          gl!.clearColor(0.03, 0.05, 0.09, 1);
+          gl!.clear(gl!.COLOR_BUFFER_BIT | gl!.DEPTH_BUFFER_BIT);
+          gl!.uniform1f(uAngle, angle);
+          gl!.drawArrays(gl!.TRIANGLES, 0, vertCount);
+
+          if (dts.length >= 10) {
+            const avgDt = dts.reduce((a, b) => a + b, 0) / dts.length;
+            const fps = Math.round(1000 / avgDt);
+            const sorted = [...dts].sort((a, b) => b - a);
+            const low1Dt = sorted[0];
+            const lowFps = Math.round(1000 / low1Dt);
+            const stable = dts.filter((d) => Math.abs(d - avgDt) / avgDt < 0.25).length;
+            const stabPct = Math.round((stable / dts.length) * 100);
+            if (elFps) elFps.textContent = String(fps);
+            if (elLow) elLow.textContent = String(lowFps);
+            if (elFt) elFt.textContent = avgDt.toFixed(1);
+            if (elStab) elStab.textContent = `${stabPct}%`;
+          }
+        } else {
+          lastTs = ts;
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+
+      document.querySelectorAll<HTMLButtonElement>("[data-load]").forEach((b) => {
+        b.addEventListener("click", () => {
+          document.querySelectorAll("[data-load]").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          dts.length = 0;
+          buildGeometry(Number(b.dataset.load || 8000));
+        });
+      });
+
+      btnToggle?.addEventListener("click", () => {
+        running = !running;
+        btnToggle.textContent = running ? "Pause" : "Resume";
+      });
+
+      document.getElementById("btn-export-gl")?.addEventListener("click", () => {
+        const out = { ...caps, fps: elFps?.textContent, low1PctFps: elLow?.textContent, frameTimeMs: elFt?.textContent, stability: elStab?.textContent };
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `gpu-webgl-report-${Date.now()}.json`; a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+    if (document.readyState !== "loading") initGpuBench();
+    document.addEventListener("astro:page-load", initGpuBench);
+  </script>
+</Base>

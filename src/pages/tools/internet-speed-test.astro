@@ -1,0 +1,425 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/internet-speed-test/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "Internet Speed Test", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How does this browser internet speed test measure download, upload, ping, and jitter?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "It sends lightweight round-trip probes for ping, jitter, and packet loss, streams multi-megabyte test payloads for download Mbps, and posts randomized payloads for upload Mbps using the browser Fetch API.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Why is my Wi-Fi speed lower than my ISP plan?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "2.4GHz Wi-Fi interference, distance from the router, VPNs, or background downloads can bottleneck throughput. Testing over Ethernet or 5GHz/6GHz Wi-Fi gives the most accurate reading.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What is a good ping and jitter for gaming or video calls?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Under 30ms ping, under 10ms jitter, and 0% packet loss are ideal for competitive gaming and smooth video calls.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="Internet Speed Test Online — Download, Upload, Ping, Jitter & Packet Loss"
+  description="Test your internet download speed (Mbps), upload speed, ping, jitter, packet loss, and connection stability live in your browser with test history and CSV export."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(0, 212, 255, 0.1); border: 1px solid rgba(0, 212, 255, 0.25);
+      color: var(--accent); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem; text-align: center;
+    }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 0.35rem; }
+    .stat-value { font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700; color: var(--accent); }
+    .stat-unit { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .tool-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+    .tool-header {
+      padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    }
+    .tool-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .btn-primary {
+      background: var(--accent); color: var(--accent-fg); border: none;
+      font-family: var(--font-display); font-size: 0.84rem; font-weight: 700;
+      padding: 0.55rem 1.25rem; border-radius: 8px; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm {
+      background: var(--bg3); border: 1px solid var(--border); color: var(--text2);
+      font-family: var(--font-display); font-size: 0.78rem; font-weight: 600;
+      padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer;
+    }
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+    .graph-wrap { padding: 1.25rem; }
+    #speed-canvas { width: 100%; height: 210px; display: block; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; }
+    .phase-bar { margin-top: 0.85rem; display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text2); flex-wrap: wrap; gap: 0.5rem; }
+
+    .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; }
+    .table-head { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .table-head h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg3); }
+    td { color: var(--text2); font-family: var(--font-mono); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#00d4ff;display:inline-block;" aria-hidden="true"></span>
+      Live Browser Speed Test
+    </div>
+    <h1>Internet <span>Speed Test</span></h1>
+    <p>
+      Measure real-time download speed, upload speed, ping, jitter, packet loss,
+      and connection stability directly in your browser with CSV export.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Download</div><div class="stat-value" id="sp-down">—</div><div class="stat-unit">Mbps</div></div>
+      <div class="stat-card"><div class="stat-label">Upload</div><div class="stat-value" id="sp-up">—</div><div class="stat-unit">Mbps</div></div>
+      <div class="stat-card"><div class="stat-label">Ping</div><div class="stat-value" id="sp-ping">—</div><div class="stat-unit">ms</div></div>
+      <div class="stat-card"><div class="stat-label">Jitter</div><div class="stat-value" id="sp-jitter">—</div><div class="stat-unit">ms</div></div>
+      <div class="stat-card"><div class="stat-label">Packet Loss</div><div class="stat-value" id="sp-loss">—</div><div class="stat-unit">%</div></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <span class="tool-title">Connection Stability &amp; Throughput</span>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn-primary" id="btn-start-speed">Start Speed Test</button>
+          <button class="btn-sm" id="btn-export-csv">Export CSV</button>
+        </div>
+      </div>
+      <div class="graph-wrap">
+        <canvas id="speed-canvas" width="960" height="210" aria-label="Live internet speed stability graph"></canvas>
+        <div class="phase-bar">
+          <span id="sp-phase">Ready — click Start Speed Test</span>
+          <span id="sp-conn"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Test History</h3>
+        <button class="btn-sm" id="btn-clear-hist">Clear History</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Download</th><th>Upload</th><th>Ping</th><th>Jitter</th><th>Loss</th></tr></thead>
+          <tbody id="sp-hist-body"><tr><td colspan="6" style="color:var(--muted);">No tests run yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Pause Heavy Downloads</div><div class="info-card-desc">Close large downloads or 4K streams so your full bandwidth is measured accurately.</div></div>
+      <div class="info-card"><div class="info-card-title">2. Click Start Speed Test</div><div class="info-card-desc">The test automatically runs Ping/Jitter, Download, and Upload phases and plots live stability.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      Using the browser <a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Fetch API</a> and high-resolution <a href="https://developer.mozilla.org/en-US/docs/Web/API/Performance/now" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>performance.now()</code></a> timing against <a href="https://speed.cloudflare.com/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Cloudflare's edge speed endpoints</a>, this tool measures 10 latency probes for ping/jitter/packet loss, streams multi-megabyte chunks for download Mbps, and uploads timed binary payloads for upload Mbps.
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Ping &lt; 30ms &middot; Jitter &lt; 10ms</div><div class="info-card-desc">Responsive connection suitable for competitive gaming and video calls.</div></div>
+      <div class="info-card"><div class="info-card-title">25+ Mbps Download</div><div class="info-card-desc">Smooth 4K streaming; 100+ Mbps handles multi-device households and fast downloads.</div></div>
+      <div class="info-card"><div class="info-card-title">Packet Loss &gt; 0%</div><div class="info-card-desc">Causes voice cutouts and rubber-banding in games; check Wi-Fi signal or Ethernet cable.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">High Jitter on Wi-Fi</div><div class="info-card-desc">Switch from 2.4GHz to 5GHz/6GHz Wi-Fi or use an Ethernet cable to stabilize latency.</div></div>
+      <div class="info-card"><div class="info-card-title">Upload Much Slower Than Download</div><div class="info-card-desc">Normal on cable/DSL plans; only symmetric fiber offers matching upload speeds.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Is any personal data stored?</div><div class="info-card-desc">No. Test history is stored locally in your browser's localStorage and can be exported as CSV.</div></div>
+      <div class="info-card"><div class="info-card-title">Why does VPN affect my speed?</div><div class="info-card-desc">A VPN encrypts and routes traffic through a remote server, increasing ping and lowering throughput.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/cpu-benchmark-tester/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">CPU Benchmark Tester &rarr;</div><div class="info-card-desc">Test single-core and multi-core processor speed.</div></a>
+      <a href="/tools/pc-system-info-checker/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">PC System Info Checker &rarr;</div><div class="info-card-desc">Inspect CPU cores, RAM, GPU renderer, and network type.</div></a>
+      <a href="/tools/monitor-refresh-rate-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">Monitor Refresh Rate Test &rarr;</div><div class="info-card-desc">Check live display Hz and frame stability.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    function initSpeedTest() {
+      const btnStart = document.getElementById("btn-start-speed") as HTMLButtonElement | null;
+      const canvas = document.getElementById("speed-canvas") as HTMLCanvasElement | null;
+      if (!btnStart || !canvas || btnStart.dataset.init === "1") return;
+      btnStart.dataset.init = "1";
+
+      const ctx = canvas.getContext("2d");
+      const elDown = document.getElementById("sp-down");
+      const elUp = document.getElementById("sp-up");
+      const elPing = document.getElementById("sp-ping");
+      const elJitter = document.getElementById("sp-jitter");
+      const elLoss = document.getElementById("sp-loss");
+      const elPhase = document.getElementById("sp-phase");
+      const elConn = document.getElementById("sp-conn");
+      const histBody = document.getElementById("sp-hist-body");
+
+      const STORAGE_KEY = "ls_speed_history_v1";
+      let history: any[] = [];
+      try {
+        history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {}
+
+      const navConn = (navigator as any).connection;
+      if (elConn && navConn) {
+        elConn.textContent = `Network: ${(navConn.effectiveType || "").toUpperCase()}${navConn.downlink ? ` (~${navConn.downlink} Mbps link)` : ""}`;
+      }
+
+      const samples: { v: number; type: "down" | "up" }[] = [];
+
+      function drawGraph() {
+        if (!ctx || !canvas) return;
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "rgba(148,163,184,0.18)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          const y = (h / 4) * i;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        if (samples.length < 2) return;
+        const maxV = Math.max(10, ...samples.map((s) => s.v)) * 1.15;
+        ctx.lineWidth = 2.5;
+        for (let i = 1; i < samples.length; i++) {
+          const x1 = ((i - 1) / Math.max(1, samples.length - 1)) * (w - 20) + 10;
+          const y1 = h - 14 - (samples[i - 1].v / maxV) * (h - 28);
+          const x2 = (i / Math.max(1, samples.length - 1)) * (w - 20) + 10;
+          const y2 = h - 14 - (samples[i].v / maxV) * (h - 28);
+          ctx.strokeStyle = samples[i].type === "down" ? "#00d4ff" : "#a78bfa";
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+      }
+
+      function renderHistory() {
+        if (!histBody) return;
+        if (!history.length) {
+          histBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No tests run yet.</td></tr>';
+          return;
+        }
+        histBody.innerHTML = history
+          .slice(0, 15)
+          .map((r) => `<tr><td>${r.time}</td><td>${r.down} Mbps</td><td>${r.up} Mbps</td><td>${r.ping} ms</td><td>${r.jitter} ms</td><td>${r.loss}%</td></tr>`)
+          .join("");
+      }
+
+      async function measurePing() {
+        if (elPhase) elPhase.textContent = "Measuring ping, jitter, and packet loss...";
+        const rtts: number[] = [];
+        let lost = 0;
+        for (let i = 0; i < 10; i++) {
+          const t0 = performance.now();
+          try {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), 3500);
+            await fetch(`https://speed.cloudflare.com/__down?bytes=0&r=${Math.random()}`, { cache: "no-store", signal: ctrl.signal });
+            clearTimeout(timer);
+            rtts.push(performance.now() - t0);
+          } catch (e) {
+            lost++;
+          }
+        }
+        const avgPing = rtts.length ? Math.round(rtts.reduce((a, b) => a + b, 0) / rtts.length) : 0;
+        let jitter = 0;
+        if (rtts.length > 1) {
+          const diffs = rtts.slice(1).map((v, idx) => Math.abs(v - rtts[idx]));
+          jitter = Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length);
+        }
+        const lossPct = Math.round((lost / 10) * 100);
+        if (elPing) elPing.textContent = rtts.length ? String(avgPing) : "Err";
+        if (elJitter) elJitter.textContent = rtts.length ? String(jitter) : "—";
+        if (elLoss) elLoss.textContent = String(lossPct);
+        return { avgPing, jitter, lossPct };
+      }
+
+      async function measureDownload() {
+        if (elPhase) elPhase.textContent = "Measuring download speed...";
+        const sizes = [1_000_000, 5_000_000, 12_000_000];
+        let totalBytes = 0;
+        let totalSec = 0;
+        for (const sz of sizes) {
+          const t0 = performance.now();
+          const res = await fetch(`https://speed.cloudflare.com/__down?bytes=${sz}&r=${Math.random()}`, { cache: "no-store" });
+          const reader = res.body?.getReader();
+          if (reader) {
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (value) {
+                totalBytes += value.byteLength;
+                const elapsed = Math.max(0.05, (performance.now() - t0) / 1000);
+                const mbps = +((totalBytes * 8) / (totalSec + elapsed) / 1e6).toFixed(1);
+                if (elDown) elDown.textContent = String(mbps);
+                samples.push({ v: mbps, type: "down" });
+                if (samples.length > 80) samples.shift();
+                drawGraph();
+              }
+            }
+          } else {
+            const buf = await res.arrayBuffer();
+            totalBytes += buf.byteLength;
+          }
+          totalSec += (performance.now() - t0) / 1000;
+        }
+        const finalMbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
+        if (elDown) elDown.textContent = String(finalMbps);
+        return finalMbps;
+      }
+
+      async function measureUpload() {
+        if (elPhase) elPhase.textContent = "Measuring upload speed...";
+        const sizes = [512_000, 1_500_000, 3_000_000];
+        let totalBytes = 0;
+        let totalSec = 0;
+        for (const sz of sizes) {
+          const payload = new Uint8Array(sz);
+          const t0 = performance.now();
+          await fetch("https://speed.cloudflare.com/__up", {
+            method: "POST",
+            body: payload,
+            cache: "no-store",
+          });
+          const dt = (performance.now() - t0) / 1000;
+          totalBytes += sz;
+          totalSec += dt;
+          const mbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
+          if (elUp) elUp.textContent = String(mbps);
+          samples.push({ v: mbps, type: "up" });
+          if (samples.length > 80) samples.shift();
+          drawGraph();
+        }
+        const finalMbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
+        if (elUp) elUp.textContent = String(finalMbps);
+        return finalMbps;
+      }
+
+      btnStart.addEventListener("click", async () => {
+        btnStart.disabled = true;
+        samples.length = 0;
+        drawGraph();
+        try {
+          const { avgPing, jitter, lossPct } = await measurePing();
+          const down = await measureDownload();
+          const up = await measureUpload();
+          if (elPhase) elPhase.textContent = "Speed test complete (Cyan = Download, Purple = Upload)";
+          history.unshift({
+            time: new Date().toLocaleTimeString(),
+            down,
+            up,
+            ping: avgPing,
+            jitter,
+            loss: lossPct,
+          });
+          history = history.slice(0, 25);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+          renderHistory();
+        } catch (e) {
+          if (elPhase) elPhase.textContent = "Test blocked by network/adblocker or offline — check connection and retry.";
+        } finally {
+          btnStart.disabled = false;
+        }
+      });
+
+      document.getElementById("btn-export-csv")?.addEventListener("click", () => {
+        if (!history.length) return;
+        const rows = ["time,download_mbps,upload_mbps,ping_ms,jitter_ms,packet_loss_pct"];
+        history.forEach((r) => rows.push(`"${r.time}",${r.down},${r.up},${r.ping},${r.jitter},${r.loss}`));
+        const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = `speed-test-${Date.now()}.csv`; a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btn-clear-hist")?.addEventListener("click", () => {
+        history = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistory();
+      });
+
+      renderHistory();
+    }
+    if (document.readyState !== "loading") initSpeedTest();
+    document.addEventListener("astro:page-load", initSpeedTest);
+  </script>
+</Base>

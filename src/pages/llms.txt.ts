@@ -33,8 +33,14 @@ export const GET: APIRoute = async () => {
 - [Image Metadata Cleaner](https://laptopsspecial.com/tools/image-metadata-cleaner/): Inspect and strip EXIF, GPS, and C2PA metadata from images locally in the browser.
 - [Battery Health Checker](https://laptopsspecial.com/tools/battery-health-checker/): Live browser Battery Status API checker for charge %, AC detection, and drain rate.
 - [Windows Battery Report Analyzer](https://laptopsspecial.com/tools/windows-battery-report-analyzer/): Client-side parser for Windows powercfg /batteryreport HTML files showing exact wear %, mWh capacity, and cycle count.
+- [Internet Speed Test](https://laptopsspecial.com/tools/internet-speed-test/): Measures download/upload Mbps, ping, jitter, packet loss, and connection stability with CSV export.
+- [CPU Benchmark Tester](https://laptopsspecial.com/tools/cpu-benchmark-tester/): Benchmarks single-core and multi-core CPU speed and stability via Web Workers.
+- [GPU & WebGL Benchmark](https://laptopsspecial.com/tools/gpu-benchmark-webgl-test/): Tests WebGL2 support, GPU renderer info, 3D FPS, and 1% low stability.
+- [RAM Performance Tester](https://laptopsspecial.com/tools/ram-performance-test/): Benchmarks memory allocation, sequential read/write GB/s, and browser heap limits.
+- [SSD & Storage Speed Tester](https://laptopsspecial.com/tools/ssd-storage-speed-test/): Measures sequential write/read MB/s and random 4KB I/O via OPFS.
+- [PC System Information Checker](https://laptopsspecial.com/tools/pc-system-info-checker/): One-click CPU, RAM, GPU, OS, and screen specs report with PDF/JSON export.
 - [Full PC Diagnostic Report](https://laptopsspecial.com/full-diagnostic-report/): Combined hardware health score and PDF report across all browser tests.
-- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all 8 diagnostic tools with FAQs on browser-based hardware testing.
+- [All Tools Hub](https://laptopsspecial.com/): Overview page linking to all 14 diagnostic tools with FAQs on browser-based hardware testing.
 
 ## Measurement Limitations
 

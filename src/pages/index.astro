@@ -101,6 +101,72 @@ const tools = [
     tags: ["Wear %", "Cycle count", "mWh history"],
     cta: "Analyze Report",
   },
+  {
+    id: "speed",
+    name: "Internet Speed Test",
+    url: "/tools/internet-speed-test/",
+    color: "#00d4ff",
+    badge: "Mbps + Ping + Jitter",
+    description:
+      "Measure download speed, upload speed, ping, jitter, packet loss, and connection stability live with test history and CSV export.",
+    tags: ["Download", "Upload", "Packet loss"],
+    cta: "Test Speed",
+  },
+  {
+    id: "cpu",
+    name: "CPU Benchmark Tester",
+    url: "/tools/cpu-benchmark-tester/",
+    color: "#f59e0b",
+    badge: "Single + Multi-Core",
+    description:
+      "Benchmark single-core and multi-core processor performance, thread scaling, and stability via Web Workers with run comparison.",
+    tags: ["Single-core", "Multi-core", "Stability"],
+    cta: "Benchmark CPU",
+  },
+  {
+    id: "gpu",
+    name: "GPU & WebGL Benchmark",
+    url: "/tools/gpu-benchmark-webgl-test/",
+    color: "#f472b6",
+    badge: "WebGL2 + 3D FPS",
+    description:
+      "Test WebGL support, inspect GPU renderer info, run a 3D rendering stress test, and export a graphics capability report.",
+    tags: ["WebGL2", "1% Low FPS", "GPU info"],
+    cta: "Test GPU",
+  },
+  {
+    id: "ram",
+    name: "RAM Performance Tester",
+    url: "/tools/ram-performance-test/",
+    color: "#a78bfa",
+    badge: "GB/s + Heap Limit",
+    description:
+      "Measure memory allocation latency, sequential read/write throughput, estimated RAM, and browser tab heap limits.",
+    tags: ["Read/Write GB/s", "Allocation", "Heap limit"],
+    cta: "Test RAM",
+  },
+  {
+    id: "ssd",
+    name: "SSD & Storage Speed Tester",
+    url: "/tools/ssd-storage-speed-test/",
+    color: "#2dd4bf",
+    badge: "Seq + Random I/O",
+    description:
+      "Benchmark sequential write, sequential read, and random 4KB I/O performance locally using OPFS with run comparison.",
+    tags: ["Seq Write/Read", "Random 4K", "OPFS"],
+    cta: "Test Storage",
+  },
+  {
+    id: "sysinfo",
+    name: "PC System Info Checker",
+    url: "/tools/pc-system-info-checker/",
+    color: "#38bdf8",
+    badge: "One-Click Report",
+    description:
+      "Detect CPU cores, RAM estimate, GPU renderer, OS/browser, screen resolution, and export a one-click PDF or JSON system report.",
+    tags: ["System specs", "GPU/CPU", "PDF export"],
+    cta: "Check System",
+  },
 ];
 
 const toolIcons: Record<string, string> = {
@@ -120,6 +186,18 @@ const toolIcons: Record<string, string> = {
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M7 12h6"/></svg>',
   batteryReport:
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15h6"/></svg>',
+  speed:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+  cpu:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>',
+  gpu:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+  ram:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="10" rx="2"/><path d="M6 16v3M10 16v3M14 16v3M18 16v3M6 10h2M11 10h2M16 10h2"/></svg>',
+  ssd:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  sysinfo:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
 };
 
 // CollectionPage + ItemList schema — @id references point at the real
@@ -184,6 +262,12 @@ const collectionSchema = {
         url: `${siteUrl}tools/windows-battery-report-analyzer/#webapp`,
         name: "Windows Battery Report Analyzer",
       },
+      { "@type": "ListItem", position: 9, url: `${siteUrl}tools/internet-speed-test/#webapp`, name: "Internet Speed Test" },
+      { "@type": "ListItem", position: 10, url: `${siteUrl}tools/cpu-benchmark-tester/#webapp`, name: "CPU Benchmark Tester" },
+      { "@type": "ListItem", position: 11, url: `${siteUrl}tools/gpu-benchmark-webgl-test/#webapp`, name: "GPU & WebGL Benchmark" },
+      { "@type": "ListItem", position: 12, url: `${siteUrl}tools/ram-performance-test/#webapp`, name: "RAM Performance Tester" },
+      { "@type": "ListItem", position: 13, url: `${siteUrl}tools/ssd-storage-speed-test/#webapp`, name: "SSD & Storage Speed Tester" },
+      { "@type": "ListItem", position: 14, url: `${siteUrl}tools/pc-system-info-checker/#webapp`, name: "PC System Information Checker" },
     ],
   },
 };
@@ -806,7 +890,7 @@ const faqSchema = {
       metrics, honest browser limits, zero downloads.
     </p>
     <div class="hero-actions">
-      <a href="#tools" class="hero-cta-primary">Browse All 8 Tools</a>
+      <a href="#tools" class="hero-cta-primary">Browse All 14 Tools</a>
       <a href="/full-diagnostic-report/" class="hero-cta-secondary" data-astro-reload>View Full PC Report</a>
     </div>
   </div>

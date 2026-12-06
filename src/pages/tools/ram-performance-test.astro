@@ -1,0 +1,254 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/ram-performance-test/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "RAM Performance Tester", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Why does Device Memory show 8 GB when my PC has 16 GB or 32 GB?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The browser navigator.deviceMemory API intentionally caps reported RAM at 8 GB to prevent device fingerprinting. It cannot read total system RAM above 8 GB.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How does this tool test RAM read and write speed?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "It allocates contiguous TypedArray buffers (16 MB to 128 MB) in memory, measures allocation time, sequential write throughput (GB/s), and sequential read/copy throughput (GB/s), then frees the buffers.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="RAM Performance Tester Online — Memory Bandwidth & Allocation Speed"
+  description="Test browser memory allocation speed, sequential RAM read/write throughput (GB/s), JS heap usage, and browser memory limits locally."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(167, 139, 250, 0.12); border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #a78bfa; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 0.35rem; }
+    .stat-value { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .stat-unit { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .tool-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+    .tool-header { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .tool-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; font-family: var(--font-display); font-size: 0.84rem; font-weight: 700; padding: 0.55rem 1.25rem; border-radius: 8px; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; }
+
+    .ram-body { padding: 1.25rem; }
+    .ram-log { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text2); background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; line-height: 1.7; min-height: 110px; }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block;" aria-hidden="true"></span>
+      Browser Memory Bandwidth Test
+    </div>
+    <h1>RAM <span>Performance Tester</span></h1>
+    <p>
+      Measure memory allocation latency, sequential read/write throughput,
+      estimated system RAM, and browser JS heap limits locally.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Write Speed</div><div class="stat-value" id="r-write">—</div><div class="stat-unit">GB/s</div></div>
+      <div class="stat-card"><div class="stat-label">Read Speed</div><div class="stat-value" id="r-read">—</div><div class="stat-unit">GB/s</div></div>
+      <div class="stat-card"><div class="stat-label">128MB Alloc</div><div class="stat-value" id="r-alloc">—</div><div class="stat-unit">ms</div></div>
+      <div class="stat-card"><div class="stat-label">Device RAM</div><div class="stat-value" id="r-dev">—</div><div class="stat-unit">browser cap 8GB</div></div>
+      <div class="stat-card"><div class="stat-label">Heap Limit</div><div class="stat-value" id="r-heap">—</div><div class="stat-unit" id="r-heap-sub">JS tab limit</div></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <span class="tool-title">Memory Allocation &amp; Read/Write Benchmark</span>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn-primary" id="btn-run-ram">Run RAM Test</button>
+          <button class="btn-sm" id="btn-copy-ram">Copy Report</button>
+        </div>
+      </div>
+      <div class="ram-body">
+        <div class="ram-log" id="r-log">Ready — click Run RAM Test to benchmark 16 MB, 64 MB, and 128 MB TypedArray buffers.</div>
+      </div>
+    </div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Close Extra Heavy Tabs</div><div class="info-card-desc">Free up system memory so allocation tests don't hit OS pagefile swapping.</div></div>
+      <div class="info-card"><div class="info-card-title">2. Click Run RAM Test</div><div class="info-card-desc">Measures allocation, sequential write, and read bandwidth, then releases buffers immediately.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      Reads <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/deviceMemory" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>navigator.deviceMemory</code></a> and Chromium's heap stats, then benchmarks contiguous <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Float64Array" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>Float64Array</code></a> memory buffers across 16 MB, 64 MB, and 128 MB passes.
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Read / Write (GB/s)</div><div class="info-card-desc">Reflects single-thread JavaScript memory bandwidth (typically 8–30 GB/s on modern DDR4/DDR5/LPDDR5 systems).</div></div>
+      <div class="info-card"><div class="info-card-title">Heap Limit</div><div class="info-card-desc">The maximum memory a single browser tab is allowed to allocate (~2–4 GB on 64-bit Chromium).</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Device RAM capped at 8 GB</div><div class="info-card-desc">This is a browser privacy standard—browsers never expose 16 GB, 32 GB, or 64 GB directly.</div></div>
+      <div class="info-card"><div class="info-card-title">Slow Read/Write Speed</div><div class="info-card-desc">Single-channel RAM or heavy background memory pressure lowers throughput.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Does this test leave memory allocated?</div><div class="info-card-desc">No. Buffers are dereferenced immediately after the benchmark finishes so garbage collection reclaims them.</div></div>
+      <div class="info-card"><div class="info-card-title">Why is JS Heap Limit ~4 GB?</div><div class="info-card-desc">Browsers sandbox each tab's V8 heap to ~4 GB for stability and security.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/cpu-benchmark-tester/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">CPU Benchmark Tester &rarr;</div><div class="info-card-desc">Test single-core and multi-core processor speed.</div></a>
+      <a href="/tools/ssd-storage-speed-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">SSD &amp; Storage Speed Tester &rarr;</div><div class="info-card-desc">Test sequential and random storage I/O.</div></a>
+      <a href="/tools/pc-system-info-checker/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">PC System Info Checker &rarr;</div><div class="info-card-desc">View full hardware and browser report.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    function initRamTest() {
+      const btnRun = document.getElementById("btn-run-ram") as HTMLButtonElement | null;
+      if (!btnRun || btnRun.dataset.init === "1") return;
+      btnRun.dataset.init = "1";
+
+      const elWrite = document.getElementById("r-write");
+      const elRead = document.getElementById("r-read");
+      const elAlloc = document.getElementById("r-alloc");
+      const elDev = document.getElementById("r-dev");
+      const elHeap = document.getElementById("r-heap");
+      const elHeapSub = document.getElementById("r-heap-sub");
+      const elLog = document.getElementById("r-log");
+
+      const devMem = (navigator as any).deviceMemory;
+      if (elDev) elDev.textContent = devMem ? `${devMem} GB+` : "Masked";
+
+      const perfMem = (performance as any).memory;
+      if (elHeap && perfMem) {
+        const limitGb = (perfMem.jsHeapSizeLimit / 1073741824).toFixed(1);
+        const usedMb = Math.round(perfMem.usedJSHeapSize / 1048576);
+        elHeap.textContent = `${limitGb} GB`;
+        if (elHeapSub) elHeapSub.textContent = `${usedMb} MB used now`;
+      } else if (elHeap) {
+        elHeap.textContent = "N/A";
+      }
+
+      let lastReport = "";
+
+      btnRun.addEventListener("click", async () => {
+        btnRun.disabled = true;
+        const lines: string[] = [];
+        const sizesMb = [16, 64, 128];
+        let lastWriteGb = 0;
+        let lastReadGb = 0;
+        let alloc128Ms = 0;
+
+        for (const mb of sizesMb) {
+          const byteLen = mb * 1024 * 1024;
+          const count = byteLen / 8;
+
+          const tA0 = performance.now();
+          const buf = new Float64Array(count);
+          const allocMs = performance.now() - tA0;
+          if (mb === 128) alloc128Ms = allocMs;
+
+          const tW0 = performance.now();
+          for (let i = 0; i < count; i += 8) {
+            buf[i] = i * 1.1;
+            buf[i + 1] = i;
+            buf[i + 2] = i;
+            buf[i + 3] = i;
+            buf[i + 4] = i;
+            buf[i + 5] = i;
+            buf[i + 6] = i;
+            buf[i + 7] = i;
+          }
+          const wSec = Math.max(0.001, (performance.now() - tW0) / 1000);
+          lastWriteGb = +(mb / 1024 / wSec).toFixed(2);
+
+          const tR0 = performance.now();
+          let sink = 0;
+          for (let i = 0; i < count; i += 8) {
+            sink += buf[i] + buf[i + 4];
+          }
+          const rSec = Math.max(0.001, (performance.now() - tR0) / 1000);
+          lastReadGb = +(mb / 1024 / rSec).toFixed(2);
+          if (sink === -1) console.log(sink);
+
+          lines.push(`${mb} MB buffer → Alloc: ${allocMs.toFixed(1)} ms | Write: ${lastWriteGb} GB/s | Read: ${lastReadGb} GB/s`);
+          if (elLog) elLog.innerHTML = lines.join("<br />");
+          await new Promise((r) => setTimeout(r, 40));
+        }
+
+        if (elWrite) elWrite.textContent = String(lastWriteGb);
+        if (elRead) elRead.textContent = String(lastReadGb);
+        if (elAlloc) elAlloc.textContent = alloc128Ms.toFixed(1);
+        lastReport = `RAM Test | Write: ${lastWriteGb} GB/s | Read: ${lastReadGb} GB/s | 128MB Alloc: ${alloc128Ms.toFixed(1)} ms | Device RAM: ${elDev?.textContent}`;
+        btnRun.disabled = false;
+      });
+
+      document.getElementById("btn-copy-ram")?.addEventListener("click", () => {
+        if (lastReport) navigator.clipboard?.writeText(lastReport);
+      });
+    }
+    if (document.readyState !== "loading") initRamTest();
+    document.addEventListener("astro:page-load", initRamTest);
+  </script>
+</Base>

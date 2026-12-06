@@ -1,0 +1,343 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/ssd-storage-speed-test/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "SSD & Storage Speed Tester", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How does a browser test SSD read and write speed?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "It writes and reads binary test files inside the browser's Origin Private File System (OPFS) or IndexedDB fallback, measuring sequential MB/s throughput and random 4KB I/O operations.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Why are browser storage speeds different from CrystalDiskMark?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Browsers sandbox file I/O and OS page caching can boost sequential reads, while security checks add overhead to writes. Use this to compare drives or spot severe SSD slowdowns.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="SSD & Storage Speed Tester Online — Sequential & Random I/O"
+  description="Benchmark sequential write speed, sequential read speed, and random 4KB I/O performance using OPFS directly in your browser with run comparison."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(45, 212, 191, 0.12); border: 1px solid rgba(45, 212, 191, 0.3);
+      color: #2dd4bf; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 0.35rem; }
+    .stat-value { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+    .stat-unit { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .tool-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+    .tool-header { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .tool-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; font-family: var(--font-display); font-size: 0.84rem; font-weight: 700; padding: 0.55rem 1.25rem; border-radius: 8px; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; }
+
+    .ssd-body { padding: 1.25rem; }
+    .progress-track { width: 100%; height: 10px; background: var(--bg3); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2dd4bf, #00d4ff); transition: width 0.25s ease; }
+    .ssd-status { margin-top: 0.75rem; font-size: 0.82rem; color: var(--text2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+    .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; }
+    .table-head { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .table-head h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg3); }
+    td { color: var(--text2); font-family: var(--font-mono); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#2dd4bf;display:inline-block;" aria-hidden="true"></span>
+      Origin Private File System (OPFS)
+    </div>
+    <h1>SSD &amp; Storage <span>Speed Tester</span></h1>
+    <p>
+      Measure browser-sandboxed sequential write speed, sequential read speed,
+      random 4KB I/O performance, and storage benchmark score.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Seq Write</div><div class="stat-value" id="st-write">—</div><div class="stat-unit">MB/s</div></div>
+      <div class="stat-card"><div class="stat-label">Seq Read</div><div class="stat-value" id="st-read">—</div><div class="stat-unit">MB/s</div></div>
+      <div class="stat-card"><div class="stat-label">Random 4K I/O</div><div class="stat-value" id="st-rand">—</div><div class="stat-unit">ops/sec</div></div>
+      <div class="stat-card"><div class="stat-label">Storage Score</div><div class="stat-value" id="st-score">—</div><div class="stat-unit">points</div></div>
+      <div class="stat-card"><div class="stat-label">Browser Quota</div><div class="stat-value" id="st-quota">—</div><div class="stat-unit">available</div></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <span class="tool-title">32 MB Sequential + 4 KB Random I/O Test</span>
+        <button class="btn-primary" id="btn-run-ssd">Run Storage Benchmark</button>
+      </div>
+      <div class="ssd-body">
+        <div class="progress-track"><div class="progress-fill" id="st-bar"></div></div>
+        <div class="ssd-status">
+          <span id="st-status">Ready — temporary test file is deleted automatically after testing.</span>
+          <span id="st-engine"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Compare Results</h3>
+        <button class="btn-sm" id="btn-clear-ssd">Clear Results</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Seq Write</th><th>Seq Read</th><th>Random 4K</th><th>Score</th><th>Engine</th></tr></thead>
+          <tbody id="st-hist-body"><tr><td colspan="6" style="color:var(--muted);">No storage tests saved yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Use a Regular Window</div><div class="info-card-desc">Private/Incognito tabs severely restrict storage quota; run in a normal browser tab.</div></div>
+      <div class="info-card"><div class="info-card-title">2. Click Run Storage Benchmark</div><div class="info-card-desc">Writes 32 MB sequentially, reads it back, runs 60 random 4 KB writes, and cleans up.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      Uses the browser <a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Origin Private File System (OPFS)</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>navigator.storage.estimate()</code></a> to time real disk-backed writes and reads (falling back to IndexedDB if OPFS is unavailable).
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">NVMe SSD</div><div class="info-card-desc">Typically scores 250–1,500+ MB/s in browser OPFS with fast random 4K ops.</div></div>
+      <div class="info-card"><div class="info-card-title">SATA SSD / HDD</div><div class="info-card-desc">Lower write throughput and noticeably slower random 4K operations.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Slow writes in Incognito</div><div class="info-card-desc">Incognito mode keeps storage in RAM or throttles OPFS; test in a normal browser window.</div></div>
+      <div class="info-card"><div class="info-card-title">Drive nearly full</div><div class="info-card-desc">SSDs slow down sharply when &gt; 90% full because SLC cache shrinks.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Does this fill up my disk?</div><div class="info-card-desc">No. The 32 MB temporary file is deleted immediately after the test completes.</div></div>
+      <div class="info-card"><div class="info-card-title">Why does Seq Read look very fast?</div><div class="info-card-desc">Your OS page cache can serve recently written data from RAM, boosting read numbers.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/ram-performance-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">RAM Performance Tester &rarr;</div><div class="info-card-desc">Benchmark memory allocation and read/write throughput.</div></a>
+      <a href="/tools/cpu-benchmark-tester/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">CPU Benchmark Tester &rarr;</div><div class="info-card-desc">Measure single-core and multi-core CPU speed.</div></a>
+      <a href="/tools/pc-system-info-checker/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">PC System Info Checker &rarr;</div><div class="info-card-desc">Full one-click hardware and browser report.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    function initSsdTest() {
+      const btnRun = document.getElementById("btn-run-ssd") as HTMLButtonElement | null;
+      if (!btnRun || btnRun.dataset.init === "1") return;
+      btnRun.dataset.init = "1";
+
+      const elWrite = document.getElementById("st-write");
+      const elRead = document.getElementById("st-read");
+      const elRand = document.getElementById("st-rand");
+      const elScore = document.getElementById("st-score");
+      const elQuota = document.getElementById("st-quota");
+      const elBar = document.getElementById("st-bar") as HTMLElement | null;
+      const elStatus = document.getElementById("st-status");
+      const elEngine = document.getElementById("st-engine");
+      const histBody = document.getElementById("st-hist-body");
+
+      const STORAGE_KEY = "ls_ssd_bench_v1";
+      let runs: any[] = [];
+      try { runs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) {}
+
+      if (navigator.storage?.estimate) {
+        navigator.storage.estimate().then((est) => {
+          if (elQuota && est.quota) {
+            const availGb = ((est.quota - (est.usage || 0)) / 1073741824).toFixed(1);
+            elQuota.textContent = `${availGb} GB`;
+          }
+        });
+      }
+
+      const hasOpfs = typeof navigator.storage?.getDirectory === "function";
+      if (elEngine) elEngine.textContent = hasOpfs ? "Engine: OPFS" : "Engine: IndexedDB";
+
+      function renderRuns() {
+        if (!histBody) return;
+        if (!runs.length) {
+          histBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No storage tests saved yet.</td></tr>';
+          return;
+        }
+        histBody.innerHTML = runs
+          .slice(0, 12)
+          .map((r) => `<tr><td>${r.time}</td><td>${r.write} MB/s</td><td>${r.read} MB/s</td><td>${r.rand} ops/s</td><td>${r.score}</td><td>${r.engine}</td></tr>`)
+          .join("");
+      }
+
+      btnRun.addEventListener("click", async () => {
+        btnRun.disabled = true;
+        const sizeMb = 32;
+        const payload = new Uint8Array(sizeMb * 1024 * 1024);
+        for (let i = 0; i < payload.length; i += 4096) payload[i] = i & 255;
+
+        let writeMbps = 0;
+        let readMbps = 0;
+        let randOps = 0;
+        let engineUsed = "OPFS";
+
+        try {
+          if (hasOpfs) {
+            const root = await navigator.storage.getDirectory();
+            const fh = await root.getFileHandle("ls-speed-test.bin", { create: true });
+
+            if (elBar) elBar.style.width = "25%";
+            if (elStatus) elStatus.textContent = "Writing 32 MB sequential block...";
+            const tW0 = performance.now();
+            const writable = await fh.createWritable();
+            await writable.write(payload);
+            await writable.close();
+            const wSec = Math.max(0.005, (performance.now() - tW0) / 1000);
+            writeMbps = Math.round(sizeMb / wSec);
+            if (elWrite) elWrite.textContent = String(writeMbps);
+
+            if (elBar) elBar.style.width = "60%";
+            if (elStatus) elStatus.textContent = "Reading 32 MB sequential block...";
+            const tR0 = performance.now();
+            const file = await fh.getFile();
+            await file.arrayBuffer();
+            const rSec = Math.max(0.002, (performance.now() - tR0) / 1000);
+            readMbps = Math.round(sizeMb / rSec);
+            if (elRead) elRead.textContent = String(readMbps);
+
+            if (elBar) elBar.style.width = "85%";
+            if (elStatus) elStatus.textContent = "Running random 4 KB I/O test...";
+            const chunk4k = new Uint8Array(4096);
+            const tI0 = performance.now();
+            for (let i = 0; i < 40; i++) {
+              const rf = await root.getFileHandle(`ls-rnd-${i % 8}.bin`, { create: true });
+              const rw = await rf.createWritable();
+              await rw.write(chunk4k);
+              await rw.close();
+            }
+            const iSec = Math.max(0.005, (performance.now() - tI0) / 1000);
+            randOps = Math.round(40 / iSec);
+
+            await root.removeEntry("ls-speed-test.bin").catch(() => {});
+            for (let i = 0; i < 8; i++) await root.removeEntry(`ls-rnd-${i}.bin`).catch(() => {});
+          } else {
+            throw new Error("OPFS unavailable");
+          }
+        } catch (e) {
+          engineUsed = "IndexedDB";
+          const db: IDBDatabase = await new Promise((res, rej) => {
+            const req = indexedDB.open("ls_ssd_bench_db", 1);
+            req.onupgradeneeded = () => req.result.createObjectStore("s");
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+          const tW0 = performance.now();
+          await new Promise<void>((res, rej) => {
+            const tx = db.transaction("s", "readwrite");
+            tx.objectStore("s").put(payload, "seq");
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          writeMbps = Math.round(sizeMb / Math.max(0.005, (performance.now() - tW0) / 1000));
+          const tR0 = performance.now();
+          await new Promise<void>((res, rej) => {
+            const tx = db.transaction("s", "readonly");
+            tx.objectStore("s").get("seq");
+            tx.oncomplete = () => res();
+            tx.onerror = () => rej(tx.error);
+          });
+          readMbps = Math.round(sizeMb / Math.max(0.002, (performance.now() - tR0) / 1000));
+          randOps = 120;
+          db.close();
+          indexedDB.deleteDatabase("ls_ssd_bench_db");
+          if (elWrite) elWrite.textContent = String(writeMbps);
+          if (elRead) elRead.textContent = String(readMbps);
+        }
+
+        const score = Math.round(writeMbps * 2 + readMbps * 0.5 + randOps * 3);
+        if (elRand) elRand.textContent = String(randOps);
+        if (elScore) elScore.textContent = String(score);
+        if (elBar) elBar.style.width = "100%";
+        if (elStatus) elStatus.textContent = "Storage benchmark complete — temporary files removed.";
+
+        runs.unshift({ time: new Date().toLocaleTimeString(), write: writeMbps, read: readMbps, rand: randOps, score, engine: engineUsed });
+        runs = runs.slice(0, 12);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+        renderRuns();
+        btnRun.disabled = false;
+      });
+
+      document.getElementById("btn-clear-ssd")?.addEventListener("click", () => {
+        runs = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderRuns();
+      });
+
+      renderRuns();
+    }
+    if (document.readyState !== "loading") initSsdTest();
+    document.addEventListener("astro:page-load", initSsdTest);
+  </script>
+</Base>

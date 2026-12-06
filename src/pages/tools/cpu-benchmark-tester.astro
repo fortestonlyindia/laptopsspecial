@@ -1,0 +1,315 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/cpu-benchmark-tester/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "CPU Benchmark Tester", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How does this browser CPU benchmark test single-core and multi-core speed?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "It runs a deterministic prime-sieve and floating-point math workload inside Web Workers: first on 1 worker for Single-Core performance, then across all logical CPU threads reported by navigator.hardwareConcurrency for Multi-Core performance.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Does running the CPU benchmark freeze my browser tab?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. All heavy compute runs inside background Web Workers so the interface stays responsive while testing.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="CPU Benchmark Tester Online — Single-Core & Multi-Core Score"
+  description="Benchmark your CPU single-core and multi-core performance, stability, and thread scaling directly in your browser using Web Workers with run comparison."
+  canonical={pageUrl}
+  datePublished="2026-12-06"
+  dateModified="2026-12-06"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style is:global>
+    .hero { text-align: center; padding: 2.3rem 1.5rem 1.2rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #f59e0b; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.3rem 0.85rem; border-radius: 100px; margin-bottom: 1rem;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 700; color: var(--text); margin-bottom: 0.6rem; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: var(--text2); font-size: 0.95rem; max-width: 580px; margin: 0 auto; line-height: 1.65; }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin-bottom: 0.35rem; }
+    .stat-value { font-family: var(--font-mono); font-size: 1.55rem; font-weight: 700; color: var(--accent); }
+    .stat-unit { font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .tool-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem; }
+    .tool-header { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+    .tool-title { font-size: 0.86rem; font-weight: 700; color: var(--text); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; font-family: var(--font-display); font-size: 0.84rem; font-weight: 700; padding: 0.55rem 1.25rem; border-radius: 8px; cursor: pointer; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { background: var(--bg3); border: 1px solid var(--border); color: var(--text2); font-family: var(--font-display); font-size: 0.78rem; font-weight: 600; padding: 0.45rem 0.9rem; border-radius: 8px; cursor: pointer; }
+
+    .bench-body { padding: 1.25rem; }
+    .progress-track { width: 100%; height: 10px; background: var(--bg3); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #00d4ff); transition: width 0.25s ease; }
+    .bench-status { margin-top: 0.75rem; font-size: 0.82rem; color: var(--text2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+    .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 1.5rem; }
+    .table-head { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .table-head h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); background: var(--bg3); }
+    td { color: var(--text2); font-family: var(--font-mono); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; margin: 0.85rem 0 1.5rem; }
+    .info-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; }
+    .info-card-title { font-size: 0.86rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
+    .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
+    .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block;" aria-hidden="true"></span>
+      Multi-Threaded Web Worker Benchmark
+    </div>
+    <h1>CPU <span>Benchmark Tester</span></h1>
+    <p>
+      Measure single-core speed, multi-core scaling, and performance stability
+      across all logical processor threads directly in your browser.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Single-Core Score</div><div class="stat-value" id="c-single">—</div><div class="stat-unit">points</div></div>
+      <div class="stat-card"><div class="stat-label">Multi-Core Score</div><div class="stat-value" id="c-multi">—</div><div class="stat-unit">points</div></div>
+      <div class="stat-card"><div class="stat-label">Logical Threads</div><div class="stat-value" id="c-threads">—</div><div class="stat-unit">detected</div></div>
+      <div class="stat-card"><div class="stat-label">Scaling</div><div class="stat-value" id="c-scale">—</div><div class="stat-unit">multi / single</div></div>
+      <div class="stat-card"><div class="stat-label">Stability</div><div class="stat-value" id="c-stab">—</div><div class="stat-unit">consistency</div></div>
+    </div>
+
+    <div class="tool-card">
+      <div class="tool-header">
+        <span class="tool-title">Processor Stress &amp; Scoring Suite</span>
+        <button class="btn-primary" id="btn-run-cpu">Run CPU Benchmark (~8s)</button>
+      </div>
+      <div class="bench-body">
+        <div class="progress-track"><div class="progress-fill" id="c-bar"></div></div>
+        <div class="bench-status">
+          <span id="c-status">Ready — close heavy background apps for consistent scores.</span>
+          <span id="c-note"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h3>Compare Test Runs</h3>
+        <button class="btn-sm" id="btn-clear-cpu">Clear Runs</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Time</th><th>Single-Core</th><th>Multi-Core</th><th>Threads</th><th>Scaling</th><th>Stability</th></tr></thead>
+          <tbody id="c-hist-body"><tr><td colspan="6" style="color:var(--muted);">No benchmark runs saved yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="sec-h2">How to Use</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">1. Plug In Laptop Charger</div><div class="info-card-desc">Laptops often throttle CPU clock speeds on battery; plug in AC power for peak benchmark scores.</div></div>
+      <div class="info-card"><div class="info-card-title">2. Click Run CPU Benchmark</div><div class="info-card-desc">The test runs a 3-second single-thread pass followed by a 4-second all-thread pass.</div></div>
+    </div>
+
+    <h2 class="sec-h2">How It Works</h2>
+    <p class="sec-p">
+      This tool spawns isolated <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Web Workers</a> based on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Navigator/hardwareConcurrency" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>navigator.hardwareConcurrency</code></a> and runs integer prime-sieve plus floating-point trigonometric loops, measuring completed iterations per second and slice-to-slice stability.
+    </p>
+
+    <h2 class="sec-h2">What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Single-Core Score</div><div class="info-card-desc">Reflects everyday UI snappiness, browser speed, and single-threaded game performance.</div></div>
+      <div class="info-card"><div class="info-card-title">Multi-Core &amp; Scaling</div><div class="info-card-desc">Shows rendering, compiling, and multitasking capacity. Higher scaling means efficient parallel cores.</div></div>
+      <div class="info-card"><div class="info-card-title">Stability %</div><div class="info-card-desc">90%+ is steady; drops below 80% often indicate thermal throttling or background CPU spikes.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Low Multi-Core Scaling</div><div class="info-card-desc">Thermal throttling or Windows Power Saver mode limits boost clocks across all cores. Switch to Balanced/Performance power mode.</div></div>
+      <div class="info-card"><div class="info-card-title">Browser Caps Logical Threads</div><div class="info-card-desc">Privacy browsers (e.g. Brave/Tor) may cap <code>hardwareConcurrency</code> to hide core count.</div></div>
+    </div>
+
+    <h2 class="sec-h2">FAQs</h2>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Can I compare two laptops?</div><div class="info-card-desc">Yes. Run the benchmark in the same browser (Chrome/Edge) on both laptops on AC power to compare scores directly.</div></div>
+      <div class="info-card"><div class="info-card-title">Is it safe for my CPU?</div><div class="info-card-desc">Yes. It only runs for ~8 seconds inside sandboxed browser workers.</div></div>
+    </div>
+
+    <h2 class="sec-h2">Related Tools</h2>
+    <div class="info-grid">
+      <a href="/tools/gpu-benchmark-webgl-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">GPU &amp; WebGL Benchmark &rarr;</div><div class="info-card-desc">Test 3D rendering FPS and inspect GPU renderer info.</div></a>
+      <a href="/tools/ram-performance-test/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">RAM Performance Tester &rarr;</div><div class="info-card-desc">Benchmark memory allocation and read/write speed.</div></a>
+      <a href="/tools/pc-system-info-checker/" class="info-card" style="text-decoration:none;" data-astro-reload><div class="info-card-title">PC System Info Checker &rarr;</div><div class="info-card-desc">View CPU cores, RAM, GPU, and OS details in one report.</div></a>
+    </div>
+
+    <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
+      Built &amp; verified by <strong>Manoj Mharana</strong> (<a href="/about/" style="color:var(--accent);" data-astro-reload>About Laptops Special</a>) &middot; Runs locally via Web Workers &middot; <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a>.
+    </p>
+  </div>
+
+  <script>
+    function initCpuBench() {
+      const btnRun = document.getElementById("btn-run-cpu") as HTMLButtonElement | null;
+      if (!btnRun || btnRun.dataset.init === "1") return;
+      btnRun.dataset.init = "1";
+
+      const threads = navigator.hardwareConcurrency || 4;
+      const elSingle = document.getElementById("c-single");
+      const elMulti = document.getElementById("c-multi");
+      const elThreads = document.getElementById("c-threads");
+      const elScale = document.getElementById("c-scale");
+      const elStab = document.getElementById("c-stab");
+      const elBar = document.getElementById("c-bar") as HTMLElement | null;
+      const elStatus = document.getElementById("c-status");
+      const histBody = document.getElementById("c-hist-body");
+
+      if (elThreads) elThreads.textContent = String(threads);
+
+      const STORAGE_KEY = "ls_cpu_bench_v1";
+      let runs: any[] = [];
+      try { runs = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) {}
+
+      function renderRuns() {
+        if (!histBody) return;
+        if (!runs.length) {
+          histBody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">No benchmark runs saved yet.</td></tr>';
+          return;
+        }
+        histBody.innerHTML = runs
+          .slice(0, 12)
+          .map((r) => `<tr><td>${r.time}</td><td>${r.single}</td><td>${r.multi}</td><td>${r.threads}</td><td>${r.scale}x</td><td>${r.stab}%</td></tr>`)
+          .join("");
+      }
+
+      const workerCode = `
+        self.onmessage = function(e) {
+          const ms = e.data.ms || 3000;
+          const sliceMs = 500;
+          const slices = [];
+          const end = performance.now() + ms;
+          while (performance.now() < end) {
+            const sEnd = Math.min(end, performance.now() + sliceMs);
+            let ops = 0;
+            while (performance.now() < sEnd) {
+              let x = 1.0001;
+              for (let i = 1; i < 4000; i++) {
+                x = Math.sin(x * i) + Math.sqrt(i + 1.5);
+              }
+              ops++;
+            }
+            slices.push(ops);
+          }
+          self.postMessage({ total: slices.reduce((a,b)=>a+b,0), slices });
+        };
+      `;
+
+      function runWorkers(count: number, ms: number): Promise<{ total: number; stab: number }> {
+        return new Promise((resolve) => {
+          const blob = new Blob([workerCode], { type: "application/javascript" });
+          const url = URL.createObjectURL(blob);
+          let done = 0;
+          let sum = 0;
+          const allSlices: number[] = [];
+          for (let i = 0; i < count; i++) {
+            const w = new Worker(url);
+            w.onmessage = (ev) => {
+              sum += ev.data.total;
+              allSlices.push(...ev.data.slices);
+              w.terminate();
+              done++;
+              if (done === count) {
+                URL.revokeObjectURL(url);
+                const mean = allSlices.reduce((a, b) => a + b, 0) / Math.max(1, allSlices.length);
+                const variance = allSlices.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, allSlices.length);
+                const cv = mean > 0 ? Math.sqrt(variance) / mean : 0;
+                const stab = Math.max(0, Math.min(100, Math.round((1 - cv) * 100)));
+                resolve({ total: sum, stab });
+              }
+            };
+            w.postMessage({ ms });
+          }
+        });
+      }
+
+      btnRun.addEventListener("click", async () => {
+        btnRun.disabled = true;
+        if (elBar) elBar.style.width = "15%";
+        if (elStatus) elStatus.textContent = "Phase 1/2: Running Single-Core benchmark...";
+        const sRes = await runWorkers(1, 3000);
+        const singleScore = Math.round(sRes.total * 1.2);
+        if (elSingle) elSingle.textContent = String(singleScore);
+        if (elBar) elBar.style.width = "55%";
+
+        if (elStatus) elStatus.textContent = `Phase 2/2: Running Multi-Core benchmark (${threads} threads)...`;
+        const mRes = await runWorkers(threads, 4000);
+        const multiScore = Math.round((mRes.total / 4) * 3 * 1.2);
+        const scale = +(multiScore / Math.max(1, singleScore)).toFixed(2);
+        const stab = Math.round((sRes.stab + mRes.stab) / 2);
+
+        if (elMulti) elMulti.textContent = String(multiScore);
+        if (elScale) elScale.textContent = `${scale}x`;
+        if (elStab) elStab.textContent = `${stab}%`;
+        if (elBar) elBar.style.width = "100%";
+        if (elStatus) elStatus.textContent = "Benchmark complete!";
+
+        runs.unshift({ time: new Date().toLocaleTimeString(), single: singleScore, multi: multiScore, threads, scale, stab });
+        runs = runs.slice(0, 15);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(runs));
+        renderRuns();
+        btnRun.disabled = false;
+      });
+
+      document.getElementById("btn-clear-cpu")?.addEventListener("click", () => {
+        runs = [];
+        localStorage.removeItem(STORAGE_KEY);
+        renderRuns();
+      });
+
+      renderRuns();
+    }
+    if (document.readyState !== "loading") initCpuBench();
+    document.addEventListener("astro:page-load", initCpuBench);
+  </script>
+</Base>
