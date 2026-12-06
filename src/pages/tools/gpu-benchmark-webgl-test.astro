@@ -235,6 +235,7 @@ const faqSchema = {
       }
 
       const vsSrc = `
+        precision highp float;
         attribute vec3 aPos;
         attribute vec3 aCol;
         uniform float uAngle;
@@ -252,7 +253,7 @@ const faqSchema = {
         }
       `;
       const fsSrc = `
-        precision mediump float;
+        precision highp float;
         uniform int uShaderIter;
         uniform float uAngle;
         varying vec3 vCol;
