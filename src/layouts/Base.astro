@@ -34,6 +34,27 @@ const organizationSchema = {
   "@id": `${siteUrl}#organization`,
   name: "Laptops Special",
   url: siteUrl,
+  description:
+    "Free, privacy-first browser-based PC and laptop hardware diagnostic tools built by Manoj Mharana.",
+  founder: {
+    "@type": "Person",
+    "@id": `${siteUrl}#founder`,
+    name: "Manoj Mharana",
+    url: `${siteUrl}about/`,
+  },
+  knowsAbout: [
+    "PC Hardware Diagnostics",
+    "Keyboard Latency & NKRO Testing",
+    "Mouse Polling Rate & Jitter Analysis",
+    "Monitor Refresh Rate & VRR Testing",
+    "Display Dead Pixel & Backlight Bleed Inspection",
+    "Laptop Battery Health & Windows Battery Report Analysis",
+  ],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    url: `${siteUrl}contact/`,
+  },
   logo: {
     "@type": "ImageObject",
     url: new URL("/favicon.avif", siteUrl).href,
@@ -66,8 +87,10 @@ const webAppSchema = {
   url: canonicalURL,
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any",
+  browserRequirements: "Requires JavaScript. Works in modern Chromium, Firefox, and Safari browsers.",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  author: { "@id": `${siteUrl}#founder` },
   publisher: { "@id": `${siteUrl}#organization` },
   isPartOf: { "@id": `${siteUrl}#website` },
   ...(datePublished && { datePublished }),
@@ -83,7 +106,9 @@ const currentYear = new Date().getFullYear();
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Manoj Mharana" />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM Site Summary" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

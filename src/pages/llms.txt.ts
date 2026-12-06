@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
 
   const content = `# Laptops Special
 
-> Free browser-based hardware diagnostic tools for testing keyboards, mice, and monitors — no downloads, no signup required. Also publishes guides on peripheral latency, polling rates, and PC performance topics.
+> Free browser-based PC and laptop hardware diagnostic tools for testing keyboards, mice, monitors, screens, webcams, microphones, speakers, image metadata, and laptop batteries — no downloads, no signup required. Built by Manoj Mharana.
 
 ## Tools
 
@@ -50,6 +50,9 @@ export const GET: APIRoute = async () => {
 ## Guides
 
 - [Keyboard Latency Guide](https://laptopsspecial.com/keyboard-latency-guide/): Explains scan rate, polling rate, and system latency, and how each affects gaming performance.
+- [Backlight Bleed & Dead Pixel Guide](https://laptopsspecial.com/how-to-check-backlight-bleed/): Step-by-step method to inspect any laptop or monitor for backlight bleed and dead/stuck pixels.
+- [Webcam, Mic & Speaker Test Guide](https://laptopsspecial.com/webcam-mic-speaker-test-guide/): Explains webcam FPS, microphone noise floor, clipping, and stereo channel checks.
+- [How Accurate Are These Tests?](https://laptopsspecial.com/how-accurate-are-these-tests/): Full browser testing methodology, Web APIs used, and hardware measurement limitations.
 
 ## Blog
 
