@@ -501,6 +501,9 @@ const faqSchema = {
         const bat = await nav.getBattery();
         let startLevel = bat.level;
         let startTime = performance.now();
+        let firstChangeLevel: number | null = null;
+        let firstChangeTime: number | null = null;
+        let stepCount = 0;
 
         function fmtTime(sec: number): string {
           if (!Number.isFinite(sec) || sec <= 0) return "Calculating...";
@@ -552,27 +555,69 @@ const faqSchema = {
 
           if (unsupEl) unsupEl.style.display = "none";
 
+          const now = performance.now();
+          let observedRatePerHr: number | null = null;
+          let rateStabilized = false;
+
+          if (stepCount >= 2 && firstChangeLevel !== null && firstChangeTime !== null) {
+            const fullHrs = (now - firstChangeTime) / 3600000;
+            const fullDelta = (bat.level - firstChangeLevel) * 100;
+            if (fullHrs > 0.005 && Math.abs(fullDelta) >= 1) {
+              observedRatePerHr = fullDelta / fullHrs;
+              rateStabilized = true;
+            }
+          } else if (stepCount === 1) {
+            const elapsedHrs = (now - startTime) / 3600000;
+            const deltaPct = (bat.level - startLevel) * 100;
+            // Only show 1st-step estimate if at least 45s elapsed to avoid partial-bucket spikes
+            if (elapsedHrs >= 0.0125 && Math.abs(deltaPct) >= 1) {
+              observedRatePerHr = deltaPct / elapsedHrs;
+            }
+          }
+
+          if (observedRatePerHr !== null) {
+            const prefix = observedRatePerHr > 0 ? "+" : "";
+            if (rateEl) rateEl.textContent = `${rateStabilized ? "" : "~"}${prefix}${observedRatePerHr.toFixed(1)}%/hr`;
+            if (rateSub) rateSub.textContent = rateStabilized ? "observed live" : "stabilizing (1st step)";
+          } else if (stepCount === 1) {
+            if (rateEl) rateEl.textContent = "Stabilizing";
+            if (rateSub) rateSub.textContent = "measuring next 1% step";
+          } else {
+            if (rateEl) rateEl.textContent = "Monitoring";
+            if (rateSub) rateSub.textContent = "waiting for 1% change";
+          }
+
           if (bat.charging) {
             if (statusEl) statusEl.textContent = "Charging";
             if (statusSub) statusSub.textContent = pct === 100 ? "fully charged" : "AC plugged in";
-            if (timeEl) timeEl.textContent = pct === 100 ? "Full" : fmtTime(bat.chargingTime);
-            if (timeSub) timeSub.textContent = pct === 100 ? "100%" : "until full";
+            if (pct === 100) {
+              if (timeEl) timeEl.textContent = "Full";
+              if (timeSub) timeSub.textContent = "100%";
+            } else if (Number.isFinite(bat.chargingTime) && bat.chargingTime > 0) {
+              if (timeEl) timeEl.textContent = fmtTime(bat.chargingTime);
+              if (timeSub) timeSub.textContent = "until full (OS)";
+            } else if (observedRatePerHr !== null && observedRatePerHr > 0.5) {
+              const estSec = ((100 - pct) / observedRatePerHr) * 3600;
+              if (timeEl) timeEl.textContent = `~${fmtTime(estSec)}`;
+              if (timeSub) timeSub.textContent = "est. until full";
+            } else {
+              if (timeEl) timeEl.textContent = "Measuring";
+              if (timeSub) timeSub.textContent = "waiting for rate data";
+            }
           } else {
             if (statusEl) statusEl.textContent = "On Battery";
             if (statusSub) statusSub.textContent = "discharging";
-            if (timeEl) timeEl.textContent = fmtTime(bat.dischargingTime);
-            if (timeSub) timeSub.textContent = "estimated left";
-          }
-
-          const elapsedHrs = (performance.now() - startTime) / 3600000;
-          const deltaPct = (bat.level - startLevel) * 100;
-          if (elapsedHrs > 0.008 && Math.abs(deltaPct) >= 1) {
-            const perHr = deltaPct / elapsedHrs;
-            if (rateEl) rateEl.textContent = `${perHr > 0 ? "+" : ""}${perHr.toFixed(1)}%/hr`;
-            if (rateSub) rateSub.textContent = "observed live";
-          } else {
-            if (rateEl) rateEl.textContent = "Monitoring";
-            if (rateSub) rateSub.textContent = "keep tab open ~1-2 min";
+            if (Number.isFinite(bat.dischargingTime) && bat.dischargingTime > 0) {
+              if (timeEl) timeEl.textContent = fmtTime(bat.dischargingTime);
+              if (timeSub) timeSub.textContent = "estimated left (OS)";
+            } else if (observedRatePerHr !== null && observedRatePerHr < -0.5) {
+              const estSec = (pct / Math.abs(observedRatePerHr)) * 3600;
+              if (timeEl) timeEl.textContent = `~${fmtTime(estSec)}`;
+              if (timeSub) timeSub.textContent = "est. from live drain";
+            } else {
+              if (timeEl) timeEl.textContent = "Measuring";
+              if (timeSub) timeSub.textContent = "waiting for rate data";
+            }
           }
 
           if (apiText) apiText.textContent = "Live telemetry active";
@@ -580,10 +625,20 @@ const faqSchema = {
         }
 
         update();
-        bat.addEventListener("levelchange", update);
+        bat.addEventListener("levelchange", () => {
+          stepCount++;
+          if (stepCount === 1) {
+            firstChangeLevel = bat.level;
+            firstChangeTime = performance.now();
+          }
+          update();
+        });
         bat.addEventListener("chargingchange", () => {
           startLevel = bat.level;
           startTime = performance.now();
+          firstChangeLevel = null;
+          firstChangeTime = null;
+          stepCount = 0;
           update();
         });
         bat.addEventListener("chargingtimechange", update);
