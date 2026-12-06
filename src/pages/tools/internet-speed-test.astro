@@ -283,8 +283,25 @@ const faqSchema = {
           .join("");
       }
 
+      let useFallback = false;
+
       async function measurePing() {
         if (elPhase) elPhase.textContent = "Measuring ping, jitter, and packet loss...";
+        useFallback = false;
+        let baseUrl = "https://speed.cloudflare.com/__down";
+
+        // Warmup DNS + TLS connection first so handshake doesn't skew ping
+        try {
+          const wCtrl = new AbortController();
+          const wTimer = setTimeout(() => wCtrl.abort(), 3000);
+          const wRes = await fetch(`${baseUrl}?bytes=0&r=${Math.random()}`, { cache: "no-store", signal: wCtrl.signal });
+          clearTimeout(wTimer);
+          if (!wRes.ok) throw new Error("CF warmup failed");
+        } catch {
+          useFallback = true;
+          baseUrl = "/api/speed";
+        }
+
         const rtts: number[] = [];
         let lost = 0;
         for (let i = 0; i < 10; i++) {
@@ -292,8 +309,9 @@ const faqSchema = {
           try {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), 3500);
-            await fetch(`/api/speed?bytes=0&r=${Math.random()}`, { cache: "no-store", signal: ctrl.signal });
+            const res = await fetch(`${baseUrl}?bytes=0&r=${Math.random()}`, { cache: "no-store", signal: ctrl.signal });
             clearTimeout(timer);
+            if (!res.ok) throw new Error("Ping HTTP error");
             rtts.push(performance.now() - t0);
           } catch (e) {
             lost++;
@@ -313,64 +331,195 @@ const faqSchema = {
       }
 
       async function measureDownload() {
-        if (elPhase) elPhase.textContent = "Measuring download speed...";
-        const sizes = [500_000, 2_000_000, 3_500_000, 3_500_000];
+        if (elPhase) elPhase.textContent = "Measuring download speed (multi-stream)...";
+        const CONCURRENCY = 4;
+        const DURATION_MS = 8000;
+        const WARMUP_MS = 1200;
+        const chunkSize = useFallback ? 3_500_000 : 25_000_000;
+        const baseUrl = useFallback ? "/api/speed" : "https://speed.cloudflare.com/__down";
+
+        const start = performance.now();
+        const deadline = start + DURATION_MS;
         let totalBytes = 0;
-        let totalSec = 0;
-        for (const sz of sizes) {
-          const t0 = performance.now();
-          const res = await fetch(`/api/speed?bytes=${sz}&r=${Math.random()}`, { cache: "no-store" });
-          if (!res.ok) throw new Error("Download probe failed");
-          const reader = res.body?.getReader();
-          if (reader) {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              if (value) {
-                totalBytes += value.byteLength;
-                const elapsed = Math.max(0.05, (performance.now() - t0) / 1000);
-                const mbps = +((totalBytes * 8) / (totalSec + elapsed) / 1e6).toFixed(1);
-                if (elDown) elDown.textContent = String(mbps);
-                samples.push({ v: mbps, type: "down" });
-                if (samples.length > 80) samples.shift();
-                drawGraph();
-              }
-            }
-          } else {
-            const buf = await res.arrayBuffer();
-            totalBytes += buf.byteLength;
+        let warmupBytes = 0;
+        let warmupRecorded = false;
+        const controllers = new Set<AbortController>();
+
+        const uiTimer = setInterval(() => {
+          const now = performance.now();
+          const elapsedMs = now - start;
+          if (!warmupRecorded && elapsedMs >= WARMUP_MS) {
+            warmupBytes = totalBytes;
+            warmupRecorded = true;
           }
-          totalSec += (performance.now() - t0) / 1000;
+          const activeBytes = warmupRecorded ? Math.max(0, totalBytes - warmupBytes) : totalBytes;
+          const activeSec = warmupRecorded ? (elapsedMs - WARMUP_MS) / 1000 : elapsedMs / 1000;
+          if (activeSec > 0.15) {
+            const mbps = +((activeBytes * 8) / activeSec / 1e6).toFixed(1);
+            if (elDown) elDown.textContent = String(mbps);
+            samples.push({ v: mbps, type: "down" });
+            if (samples.length > 80) samples.shift();
+            drawGraph();
+          }
+        }, 200);
+
+        async function worker() {
+          while (performance.now() < deadline) {
+            const ctrl = new AbortController();
+            controllers.add(ctrl);
+            const abortWait = Math.max(50, deadline - performance.now());
+            const tHandle = setTimeout(() => ctrl.abort(), abortWait);
+            try {
+              const res = await fetch(`${baseUrl}?bytes=${chunkSize}&r=${Math.random()}`, {
+                cache: "no-store",
+                signal: ctrl.signal,
+              });
+              if (!res.ok) throw new Error("Download probe failed");
+              const reader = res.body?.getReader();
+              if (reader) {
+                while (performance.now() < deadline) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  if (value) totalBytes += value.byteLength;
+                }
+              } else {
+                const buf = await res.arrayBuffer();
+                totalBytes += buf.byteLength;
+              }
+            } catch (err: any) {
+              if (err?.name !== "AbortError" && performance.now() < deadline) {
+                throw err;
+              }
+            } finally {
+              clearTimeout(tHandle);
+              controllers.delete(ctrl);
+            }
+          }
         }
-        const finalMbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
+
+        try {
+          await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+        } finally {
+          clearInterval(uiTimer);
+          controllers.forEach((c) => c.abort());
+        }
+
+        const totalElapsedMs = performance.now() - start;
+        const measuredBytes = warmupRecorded && totalElapsedMs > WARMUP_MS + 800
+          ? Math.max(0, totalBytes - warmupBytes)
+          : totalBytes;
+        const measuredSec = warmupRecorded && totalElapsedMs > WARMUP_MS + 800
+          ? (totalElapsedMs - WARMUP_MS) / 1000
+          : totalElapsedMs / 1000;
+        const finalMbps = +((measuredBytes * 8) / Math.max(0.1, measuredSec) / 1e6).toFixed(1);
         if (elDown) elDown.textContent = String(finalMbps);
         return finalMbps;
       }
 
       async function measureUpload() {
-        if (elPhase) elPhase.textContent = "Measuring upload speed...";
-        const sizes = [256_000, 1_000_000, 2_000_000];
-        let totalBytes = 0;
-        let totalSec = 0;
-        for (const sz of sizes) {
-          const payload = new Uint8Array(sz);
-          const t0 = performance.now();
-          const res = await fetch("/api/speed", {
-            method: "POST",
-            body: payload,
-            cache: "no-store",
-          });
-          if (!res.ok) throw new Error("Upload probe failed");
-          const dt = (performance.now() - t0) / 1000;
-          totalBytes += sz;
-          totalSec += dt;
-          const mbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
-          if (elUp) elUp.textContent = String(mbps);
-          samples.push({ v: mbps, type: "up" });
-          if (samples.length > 80) samples.shift();
-          drawGraph();
+        if (elPhase) elPhase.textContent = "Measuring upload speed (multi-stream)...";
+        const CONCURRENCY = 3;
+        const DURATION_MS = 7000;
+        const WARMUP_MS = 1200;
+        const chunkSize = useFallback ? 1_500_000 : 2_000_000;
+        const uploadUrl = useFallback ? "/api/speed" : "https://speed.cloudflare.com/__up";
+        const payload = new Uint8Array(chunkSize);
+        // Fill with pseudo-random bytes to prevent transparent proxy compression
+        for (let i = 0; i < payload.length; i += 64) {
+          payload[i] = (i * 31) & 0xff;
         }
-        const finalMbps = +((totalBytes * 8) / Math.max(0.05, totalSec) / 1e6).toFixed(1);
+        const blob = new Blob([payload], { type: "text/plain" });
+
+        const start = performance.now();
+        const deadline = start + DURATION_MS;
+        let totalBytes = 0;
+        let warmupBytes = 0;
+        let warmupRecorded = false;
+        const activeXhrs = new Set<XMLHttpRequest>();
+
+        const uiTimer = setInterval(() => {
+          const now = performance.now();
+          const elapsedMs = now - start;
+          if (!warmupRecorded && elapsedMs >= WARMUP_MS) {
+            warmupBytes = totalBytes;
+            warmupRecorded = true;
+          }
+          const activeBytes = warmupRecorded ? Math.max(0, totalBytes - warmupBytes) : totalBytes;
+          const activeSec = warmupRecorded ? (elapsedMs - WARMUP_MS) / 1000 : elapsedMs / 1000;
+          if (activeSec > 0.15) {
+            const mbps = +((activeBytes * 8) / activeSec / 1e6).toFixed(1);
+            if (elUp) elUp.textContent = String(mbps);
+            samples.push({ v: mbps, type: "up" });
+            if (samples.length > 80) samples.shift();
+            drawGraph();
+          }
+        }, 200);
+
+        function sendChunk(): Promise<void> {
+          return new Promise((resolve, reject) => {
+            if (performance.now() >= deadline) return resolve();
+            const xhr = new XMLHttpRequest();
+            activeXhrs.add(xhr);
+            let lastLoaded = 0;
+            const remaining = Math.max(100, deadline - performance.now());
+            const tHandle = setTimeout(() => {
+              xhr.abort();
+              resolve();
+            }, remaining);
+
+            xhr.upload.onprogress = (ev) => {
+              const delta = ev.loaded - lastLoaded;
+              if (delta > 0) {
+                totalBytes += delta;
+                lastLoaded = ev.loaded;
+              }
+            };
+            xhr.onload = () => {
+              clearTimeout(tHandle);
+              activeXhrs.delete(xhr);
+              if (xhr.status >= 200 && xhr.status < 300) {
+                if (lastLoaded < chunkSize) totalBytes += chunkSize - lastLoaded;
+                resolve();
+              } else {
+                reject(new Error(`Upload HTTP ${xhr.status}`));
+              }
+            };
+            xhr.onerror = () => {
+              clearTimeout(tHandle);
+              activeXhrs.delete(xhr);
+              reject(new Error("Upload network error"));
+            };
+            xhr.onabort = () => {
+              clearTimeout(tHandle);
+              activeXhrs.delete(xhr);
+              resolve();
+            };
+            xhr.open("POST", `${uploadUrl}?r=${Math.random()}`, true);
+            xhr.send(blob);
+          });
+        }
+
+        async function worker() {
+          while (performance.now() < deadline) {
+            await sendChunk();
+          }
+        }
+
+        try {
+          await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+        } finally {
+          clearInterval(uiTimer);
+          activeXhrs.forEach((x) => x.abort());
+        }
+
+        const totalElapsedMs = performance.now() - start;
+        const measuredBytes = warmupRecorded && totalElapsedMs > WARMUP_MS + 800
+          ? Math.max(0, totalBytes - warmupBytes)
+          : totalBytes;
+        const measuredSec = warmupRecorded && totalElapsedMs > WARMUP_MS + 800
+          ? (totalElapsedMs - WARMUP_MS) / 1000
+          : totalElapsedMs / 1000;
+        const finalMbps = +((measuredBytes * 8) / Math.max(0.1, measuredSec) / 1e6).toFixed(1);
         if (elUp) elUp.textContent = String(finalMbps);
         return finalMbps;
       }
