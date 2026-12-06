@@ -79,6 +79,39 @@ const tools = [
     tags: ["Strip EXIF", "GPS removal", "Batch clean"],
     cta: "Clean Images",
   },
+  {
+    id: "battery",
+    name: "Battery Health Checker",
+    url: "/tools/battery-health-checker/",
+    color: "#22c55e",
+    badge: "Live Telemetry",
+    description:
+      "Check your laptop's live charge percentage, AC adapter detection, estimated time remaining, and real-time %/hr drain rate.",
+    tags: ["Charge level", "Drain rate", "AC status"],
+    cta: "Check Battery",
+  },
+  {
+    id: "batteryReport",
+    name: "Windows Battery Report Analyzer",
+    url: "/tools/windows-battery-report-analyzer/",
+    color: "#34d399",
+    badge: "Wear % + Cycles",
+    description:
+      "Parse your Windows powercfg /batteryreport HTML file locally to see exact battery wear %, design vs. full mWh capacity, and cycle count.",
+    tags: ["Wear %", "Cycle count", "mWh history"],
+    cta: "Analyze Report",
+  },
+  {
+    id: "checklist",
+    name: "Laptop Buying Checklist",
+    url: "/tools/laptop-buying-checklist/",
+    color: "#c084fc",
+    badge: "New & Used PCs",
+    description:
+      "Interactive inspection checklist for new, used, or refurbished laptops with linked hardware tests and one-click PDF export.",
+    tags: ["Used laptop", "Presets", "PDF export"],
+    cta: "Build Checklist",
+  },
 ];
 
 const toolIcons: Record<string, string> = {
@@ -94,6 +127,12 @@ const toolIcons: Record<string, string> = {
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
   cleaner:
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  battery:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M7 12h6"/></svg>',
+  batteryReport:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6M9 15h6"/></svg>',
+  checklist:
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
 };
 
 // CollectionPage + ItemList schema — @id references point at the real
@@ -145,6 +184,24 @@ const collectionSchema = {
         position: 6,
         url: `${siteUrl}tools/image-metadata-cleaner/#webapp`,
         name: "Image Metadata Cleaner",
+      },
+      {
+        "@type": "ListItem",
+        position: 7,
+        url: `${siteUrl}tools/battery-health-checker/#webapp`,
+        name: "Battery Health Checker",
+      },
+      {
+        "@type": "ListItem",
+        position: 8,
+        url: `${siteUrl}tools/windows-battery-report-analyzer/#webapp`,
+        name: "Windows Battery Report Analyzer",
+      },
+      {
+        "@type": "ListItem",
+        position: 9,
+        url: `${siteUrl}tools/laptop-buying-checklist/#webapp`,
+        name: "Laptop Buying Checklist Generator",
       },
     ],
   },
@@ -773,7 +830,7 @@ const faqSchema = {
       metrics, honest browser limits, zero downloads.
     </p>
     <div class="hero-actions">
-      <a href="#tools" class="hero-cta-primary">Browse All 6 Tools</a>
+      <a href="#tools" class="hero-cta-primary">Browse All 9 Tools</a>
       <a href="/full-diagnostic-report/" class="hero-cta-secondary" data-astro-reload>View Full PC Report</a>
     </div>
   </div>

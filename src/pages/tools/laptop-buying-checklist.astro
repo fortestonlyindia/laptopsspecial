@@ -1,0 +1,605 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/laptop-buying-checklist/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "Laptop Buying Checklist Generator", item: pageUrl },
+  ],
+};
+---
+
+<Base
+  title="Laptop Buying Checklist Generator — New, Used & Refurbished"
+  description="Interactive laptop inspection checklist for new, used, and refurbished laptops. Test display, keyboard, battery wear, ports, and export a PDF inspection report."
+  canonical={pageUrl}
+  loadPdf={true}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  </Fragment>
+
+  <style>
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1.5rem 1.25rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #a78bfa;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+    }
+    .hero h1 span {
+      color: var(--accent);
+    }
+    .hero p {
+      color: var(--text2);
+      font-size: 0.95rem;
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+    .toolbar {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .preset-group {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .preset-btn {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 212, 255, 0.08);
+    }
+    .action-group {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-sm {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .meta-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .meta-inputs input {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .sum-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      text-align: center;
+    }
+    .sum-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .sum-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .cat-section {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.1rem;
+    }
+    .cat-head {
+      padding: 0.85rem 1.25rem;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .check-row {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .check-row:last-child {
+      border-bottom: none;
+    }
+    .check-info {
+      flex: 1;
+      min-width: 220px;
+    }
+    .check-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.2rem;
+    }
+    .check-desc {
+      font-size: 0.78rem;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+    .check-link {
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      margin-left: 0.4rem;
+    }
+    .check-link:hover {
+      text-decoration: underline;
+    }
+    .status-btns {
+      display: flex;
+      gap: 0.35rem;
+    }
+    .st-btn {
+      font-family: var(--font-display);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.35rem 0.7rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .st-btn.pass.active {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: #22c55e;
+      color: #22c55e;
+    }
+    .st-btn.fail.active {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    @media print {
+      .toolbar,
+      .st-btn:not(.active),
+      .check-link,
+      nav,
+      footer {
+        display: none !important;
+      }
+    }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block;" aria-hidden="true"></span>
+      Interactive Inspection Tool
+    </div>
+    <h1>Laptop Buying <span>Checklist Generator</span></h1>
+    <p>
+      Inspect any new, used, or refurbished laptop step by step. Run live
+      screen, keyboard, and battery checks, then export your inspection PDF.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="toolbar">
+      <div class="preset-group" role="group" aria-label="Laptop presets">
+        <button class="preset-btn active" data-preset="used">Used / Refurbished</button>
+        <button class="preset-btn" data-preset="gaming">New Gaming Laptop</button>
+        <button class="preset-btn" data-preset="work">Work / Student</button>
+      </div>
+      <div class="action-group">
+        <button class="btn-primary" id="btn-pdf">Download PDF</button>
+        <button class="btn-sm" id="btn-print">Print</button>
+        <button class="btn-sm" id="btn-reset">Reset</button>
+      </div>
+    </div>
+
+    <div class="meta-inputs">
+      <input type="text" id="inp-model" placeholder="Laptop Model (e.g. ThinkPad X1 Carbon Gen 11)" />
+      <input type="text" id="inp-price" placeholder="Price / Seller (e.g. $650 — Local Store)" />
+    </div>
+
+    <div class="summary-strip">
+      <div class="sum-card">
+        <div class="sum-label">Readiness Score</div>
+        <div class="sum-val" id="sum-score">0%</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Passed</div>
+        <div class="sum-val" id="sum-pass" style="color:#22c55e;">0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Failed</div>
+        <div class="sum-val" id="sum-fail" style="color:#ef4444;">0</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label">Remaining</div>
+        <div class="sum-val" id="sum-rem" style="color:var(--muted);">0</div>
+      </div>
+    </div>
+
+    <div id="checklist-root"></div>
+  </div>
+
+  <script>
+    interface CheckItem {
+      id: string;
+      title: string;
+      desc: string;
+      link?: { label: string; url: string };
+      presets: string[];
+    }
+    interface CheckGroup {
+      cat: string;
+      items: CheckItem[];
+    }
+
+    const GROUPS: CheckGroup[] = [
+      {
+        cat: "Display & Panel",
+        items: [
+          {
+            id: "dead-pixels",
+            title: "Dead / Stuck Pixels & Backlight Bleed",
+            desc: "Check solid black, white, red, green, and blue screens at 100% brightness.",
+            link: { label: "Run Screen Test →", url: "/tools/screen-test/" },
+            presets: ["used", "gaming", "work"],
+          },
+          {
+            id: "refresh-rate",
+            title: "Rated Refresh Rate (60Hz / 120Hz / 144Hz+)",
+            desc: "Confirm the display runs at its advertised Hz without frame drops.",
+            link: { label: "Run Monitor Test →", url: "/tools/monitor-refresh-rate-test/" },
+            presets: ["used", "gaming", "work"],
+          },
+          {
+            id: "hinge-bezel",
+            title: "Hinge Tension & Bezel Fit",
+            desc: "Open and close the lid slowly; check for creaking, wobble, or loose bezels.",
+            presets: ["used", "work"],
+          },
+        ],
+      },
+      {
+        cat: "Keyboard, Trackpad & Inputs",
+        items: [
+          {
+            id: "all-keys",
+            title: "Every Key Registers Cleanly (No Chatter)",
+            desc: "Test all letters, numbers, modifiers, and function keys for dead or double-typing keys.",
+            link: { label: "Run Keyboard Test →", url: "/tools/keyboard-latency-tester/" },
+            presets: ["used", "gaming", "work"],
+          },
+          {
+            id: "nkro-gaming",
+            title: "N-Key Rollover / Multi-Key Gaming Combos",
+            desc: "Hold WASD + Shift + Space together to confirm zero ghosting.",
+            link: { label: "Test NKRO →", url: "/tools/keyboard-latency-tester/" },
+            presets: ["gaming"],
+          },
+          {
+            id: "trackpad",
+            title: "Trackpad Tracking & Left/Right Clicks",
+            desc: "Test cursor smoothness, multi-finger gestures, and physical click response.",
+            link: { label: "Run Mouse Test →", url: "/tools/mouse-rate-test/" },
+            presets: ["used", "gaming", "work"],
+          },
+        ],
+      },
+      {
+        cat: "Battery & Power",
+        items: [
+          {
+            id: "battery-wear",
+            title: "Battery Wear & Cycle Count",
+            desc: "Run powercfg /batteryreport on Windows; aim for 80%+ remaining capacity on used units.",
+            link: { label: "Analyze Battery Report →", url: "/tools/windows-battery-report-analyzer/" },
+            presets: ["used", "work", "gaming"],
+          },
+          {
+            id: "ac-charging",
+            title: "AC Adapter & USB-C Charging Port",
+            desc: "Plug in the charger and verify instant charging status without wiggling.",
+            link: { label: "Live Battery Check →", url: "/tools/battery-health-checker/" },
+            presets: ["used", "gaming", "work"],
+          },
+        ],
+      },
+      {
+        cat: "Webcam, Mic, Speakers & Ports",
+        items: [
+          {
+            id: "av-devices",
+            title: "Webcam FPS, Mic Clarity & Stereo Speakers",
+            desc: "Verify camera focus, clean microphone audio, and distinct Left/Right speaker channels.",
+            link: { label: "Run A/V Test →", url: "/tools/webcam-mic-speaker-test/" },
+            presets: ["used", "gaming", "work"],
+          },
+          {
+            id: "usb-hdmi",
+            title: "USB-A, USB-C, HDMI & Headphone Jack",
+            desc: "Plug in a flash drive and headphones to confirm every port detects devices.",
+            presets: ["used", "gaming", "work"],
+          },
+        ],
+      },
+      {
+        cat: "System, Thermals & Authenticity",
+        items: [
+          {
+            id: "bios-lock",
+            title: "No BIOS / MDM / Computrace Lock",
+            desc: "Enter BIOS/UEFI on boot to confirm no admin password or corporate MDM enrollment.",
+            presets: ["used"],
+          },
+          {
+            id: "serial-specs",
+            title: "Serial Number, CPU, RAM & SSD Match Listing",
+            desc: "Verify exact CPU/GPU/RAM/SSD capacities in Task Manager or System Information.",
+            presets: ["used", "gaming", "work"],
+          },
+        ],
+      },
+    ];
+
+    document.addEventListener("astro:page-load", () => {
+      const root = document.getElementById("checklist-root");
+      if (!root) return;
+
+      const STORAGE_KEY = "ls_buying_checklist_v1";
+      let state: {
+        preset: string;
+        model: string;
+        price: string;
+        results: Record<string, "pass" | "fail">;
+      } = { preset: "used", model: "", price: "", results: {} };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) state = { ...state, ...JSON.parse(saved) };
+      } catch (e) {}
+
+      const inpModel = document.getElementById("inp-model") as HTMLInputElement;
+      const inpPrice = document.getElementById("inp-price") as HTMLInputElement;
+      if (inpModel) inpModel.value = state.model;
+      if (inpPrice) inpPrice.value = state.price;
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function render() {
+        const activeItems: CheckItem[] = [];
+        let html = "";
+
+        for (const g of GROUPS) {
+          const items = g.items.filter((i) => i.presets.includes(state.preset));
+          if (items.length === 0) continue;
+          activeItems.push(...items);
+          html += `<div class="cat-section"><div class="cat-head">${g.cat}</div>`;
+          for (const item of items) {
+            const st = state.results[item.id];
+            const linkHtml = item.link
+              ? `<a href="${item.link.url}" class="check-link" target="_blank" rel="noopener" data-astro-reload>${item.link.label}</a>`
+              : "";
+            html += `
+              <div class="check-row">
+                <div class="check-info">
+                  <div class="check-title">${item.title}</div>
+                  <div class="check-desc">${item.desc}${linkHtml}</div>
+                </div>
+                <div class="status-btns">
+                  <button type="button" class="st-btn pass ${st === "pass" ? "active" : ""}" data-id="${item.id}" data-val="pass">Pass</button>
+                  <button type="button" class="st-btn fail ${st === "fail" ? "active" : ""}" data-id="${item.id}" data-val="fail">Fail</button>
+                </div>
+              </div>`;
+          }
+          html += `</div>`;
+        }
+        root!.innerHTML = html;
+
+        let pass = 0;
+        let fail = 0;
+        for (const it of activeItems) {
+          if (state.results[it.id] === "pass") pass++;
+          else if (state.results[it.id] === "fail") fail++;
+        }
+        const rem = activeItems.length - pass - fail;
+        const score = activeItems.length ? Math.round((pass / activeItems.length) * 100) : 0;
+
+        const elScore = document.getElementById("sum-score");
+        const elPass = document.getElementById("sum-pass");
+        const elFail = document.getElementById("sum-fail");
+        const elRem = document.getElementById("sum-rem");
+        if (elScore) elScore.textContent = `${score}%`;
+        if (elPass) elPass.textContent = String(pass);
+        if (elFail) elFail.textContent = String(fail);
+        if (elRem) elRem.textContent = String(rem);
+
+        root!.querySelectorAll<HTMLButtonElement>(".st-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id!;
+            const val = btn.dataset.val as "pass" | "fail";
+            if (state.results[id] === val) delete state.results[id];
+            else state.results[id] = val;
+            save();
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>(".preset-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.preset === state.preset);
+        b.addEventListener("click", () => {
+          state.preset = b.dataset.preset || "used";
+          document.querySelectorAll(".preset-btn").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          save();
+          render();
+        });
+      });
+
+      inpModel?.addEventListener("input", () => {
+        state.model = inpModel.value;
+        save();
+      });
+      inpPrice?.addEventListener("input", () => {
+        state.price = inpPrice.value;
+        save();
+      });
+
+      document.getElementById("btn-reset")?.addEventListener("click", () => {
+        state.results = {};
+        save();
+        render();
+      });
+      document.getElementById("btn-print")?.addEventListener("click", () => window.print());
+
+      document.getElementById("btn-pdf")?.addEventListener("click", () => {
+        const jsPDFLib = (window as any).jspdf;
+        if (!jsPDFLib?.jsPDF) {
+          alert("PDF generator loading — try again in a second.");
+          return;
+        }
+        const { jsPDF } = jsPDFLib;
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+        let y = 48;
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("Laptops Special — Laptop Inspection Checklist", 44, y);
+        y += 22;
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(10);
+        if (state.model) {
+          doc.text(`Model: ${state.model}`, 44, y);
+          y += 15;
+        }
+        if (state.price) {
+          doc.text(`Price / Seller: ${state.price}`, 44, y);
+          y += 15;
+        }
+        doc.text(`Preset: ${state.preset.toUpperCase()} | Generated: ${new Date().toLocaleString()}`, 44, y);
+        y += 24;
+
+        for (const g of GROUPS) {
+          const items = g.items.filter((i) => i.presets.includes(state.preset));
+          if (!items.length) continue;
+          if (y > 740) { doc.addPage(); y = 48; }
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(12);
+          doc.text(g.cat, 44, y);
+          y += 16;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          for (const it of items) {
+            if (y > 760) { doc.addPage(); y = 48; }
+            const status = (state.results[it.id] || "PENDING").toUpperCase();
+            doc.text(`[${status}] ${it.title}`, 52, y);
+            y += 15;
+          }
+          y += 8;
+        }
+        doc.save(`laptop-checklist-${Date.now()}.pdf`);
+      });
+
+      render();
+    });
+  </script>
+</Base>

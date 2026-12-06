@@ -1,0 +1,642 @@
+---
+import Base from "@layouts/Base.astro";
+
+const pageUrl = "https://laptopsspecial.com/tools/windows-battery-report-analyzer/";
+const siteUrl = "https://laptopsspecial.com/";
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "@id": `${pageUrl}#breadcrumb`,
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: siteUrl },
+    { "@type": "ListItem", position: 2, name: "Windows Battery Report Analyzer", item: pageUrl },
+  ],
+};
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How do I generate battery-report.html on Windows 10 or Windows 11?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Open Command Prompt or PowerShell, run powercfg /batteryreport, and Windows will save battery-report.html in your user folder (usually C:\\Users\\YourName\\battery-report.html). Upload that file here to analyze it locally.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Is my battery report uploaded to a server?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. Everything is parsed locally inside your browser using JavaScript DOMParser. Your file never leaves your device.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What is a good battery health percentage on a laptop?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "80% or higher of original design capacity is considered healthy. Between 60% and 79% shows noticeable wear, and below 60% generally means the battery should be replaced soon.",
+      },
+    },
+  ],
+};
+---
+
+<Base
+  title="Windows Battery Report Analyzer — Check Wear % & Cycle Count"
+  description="Upload your Windows powercfg /batteryreport HTML file to inspect exact battery wear percentage, design vs. full charge capacity (mWh), and cycle count locally in your browser."
+  canonical={pageUrl}
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  </Fragment>
+
+  <style>
+    .hero {
+      text-align: center;
+      padding: 2.5rem 1.5rem 1.25rem;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(0, 212, 255, 0.1);
+      border: 1px solid rgba(0, 212, 255, 0.25);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+      color: var(--text);
+    }
+    .hero h1 span {
+      color: var(--accent);
+    }
+    .hero p {
+      color: var(--text2);
+      font-size: 0.95rem;
+      max-width: 580px;
+      margin: 0 auto;
+      line-height: 1.65;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 1rem 3rem;
+    }
+    .cmd-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .cmd-info {
+      font-size: 0.84rem;
+      color: var(--text2);
+      line-height: 1.55;
+    }
+    .cmd-info code {
+      font-family: var(--font-mono);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+    .btn-sm {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-sm:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.55rem 1.1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .dropzone {
+      background: var(--bg2);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 1.5rem;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(0, 212, 255, 0.05);
+    }
+    .dropzone h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0.75rem 0 0.4rem;
+    }
+    .dropzone p {
+      font-size: 0.83rem;
+      color: var(--text2);
+      margin-bottom: 1rem;
+    }
+    .drop-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .results-area {
+      display: none;
+    }
+    .results-area.visible {
+      display: block;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-unit {
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .verdict-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .verdict-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .verdict-desc {
+      font-size: 0.84rem;
+      color: var(--text2);
+      line-height: 1.6;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .meta-item {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+    }
+    .meta-k {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .meta-v {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .history-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .history-head {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .history-head h3 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .table-scroll {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th,
+    td {
+      padding: 0.65rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--bg3);
+    }
+    td {
+      color: var(--text2);
+      font-family: var(--font-mono);
+    }
+  </style>
+
+  <div class="hero">
+    <div class="hero-badge">
+      <span style="width:7px;height:7px;border-radius:50%;background:#00d4ff;display:inline-block;" aria-hidden="true"></span>
+      100% Local &middot; Zero File Upload
+    </div>
+    <h1>Windows <span>Battery Report</span> Analyzer</h1>
+    <p>
+      Parse your official Windows <code>battery-report.html</code> locally in
+      seconds to see exact battery wear %, mWh capacity loss, and cycle count.
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="cmd-box">
+      <div class="cmd-info">
+        <strong>Step 1:</strong> Open Command Prompt or PowerShell on Windows and run:
+        <code id="cmd-text">powercfg /batteryreport</code>
+      </div>
+      <button class="btn-sm" id="btn-copy-cmd">Copy Command</button>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload battery-report.html">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <h2>Drop <code>battery-report.html</code> here</h2>
+      <p>Parsed completely in your browser — nothing is uploaded to any server.</p>
+      <div class="drop-actions">
+        <button type="button" class="btn-primary" id="btn-choose-file">Choose HTML File</button>
+        <button type="button" class="btn-sm" id="btn-sample">Load Sample Report</button>
+      </div>
+      <input type="file" id="file-input" accept=".html,.htm,text/html" hidden />
+    </div>
+
+    <div class="results-area" id="results-area">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Battery Health</div>
+          <div class="stat-value" id="r-health">—</div>
+          <div class="stat-unit">of original capacity</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Battery Wear</div>
+          <div class="stat-value" id="r-wear">—</div>
+          <div class="stat-unit">capacity lost</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Full Charge</div>
+          <div class="stat-value" id="r-full">—</div>
+          <div class="stat-unit">mWh current max</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Design Capacity</div>
+          <div class="stat-value" id="r-design">—</div>
+          <div class="stat-unit">mWh factory new</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cycle Count</div>
+          <div class="stat-value" id="r-cycles">—</div>
+          <div class="stat-unit">charge cycles</div>
+        </div>
+      </div>
+
+      <div class="verdict-card">
+        <div>
+          <div class="verdict-title" id="r-verdict-title">—</div>
+          <div class="verdict-desc" id="r-verdict-desc">—</div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button class="btn-sm" id="btn-copy-summary">Copy Summary</button>
+          <button class="btn-sm" id="btn-export-json">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="meta-grid" id="r-meta"></div>
+
+      <div class="history-card" id="history-card" style="display:none;">
+        <div class="history-head">
+          <h3>Battery Capacity History (Recent Entries)</h3>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Full Charge Capacity</th>
+                <th>Design Capacity</th>
+                <th>Health %</th>
+              </tr>
+            </thead>
+            <tbody id="r-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      const dropzone = document.getElementById("dropzone");
+      const fileInput = document.getElementById("file-input") as HTMLInputElement | null;
+      const btnChoose = document.getElementById("btn-choose-file");
+      const btnSample = document.getElementById("btn-sample");
+      const btnCopyCmd = document.getElementById("btn-copy-cmd");
+      const resultsArea = document.getElementById("results-area");
+
+      if (!dropzone || !fileInput) return;
+
+      let lastParsed: any = null;
+
+      btnCopyCmd?.addEventListener("click", () => {
+        navigator.clipboard?.writeText("powercfg /batteryreport");
+        btnCopyCmd.textContent = "Copied!";
+        setTimeout(() => (btnCopyCmd.textContent = "Copy Command"), 1800);
+      });
+
+      btnChoose?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener("click", () => fileInput.click());
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) readReportFile(file);
+      });
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (file) readReportFile(file);
+      });
+
+      function parseMwh(text: string): number | null {
+        const m = text.replace(/,/g, "").match(/(\d+)\s*mWh/i);
+        return m ? parseInt(m[1], 10) : null;
+      }
+
+      function readReportFile(file: File) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string") parseReportHtml(reader.result);
+        };
+        reader.readAsText(file);
+      }
+
+      function parseReportHtml(html: string) {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const rows = Array.from(doc.querySelectorAll("tr"));
+
+        let designMwh: number | null = null;
+        let fullMwh: number | null = null;
+        let cycles = "—";
+        let name = "—";
+        let manufacturer = "—";
+        let chemistry = "—";
+
+        for (const tr of rows) {
+          const cells = Array.from(tr.querySelectorAll("td, th")).map((c) =>
+            (c.textContent || "").trim(),
+          );
+          if (cells.length < 2) continue;
+          const k = cells[0].toLowerCase();
+          const v = cells[1];
+          if (k.includes("design capacity") && !designMwh) designMwh = parseMwh(v);
+          else if (k.includes("full charge capacity") && !fullMwh) fullMwh = parseMwh(v);
+          else if (k.includes("cycle count") && cycles === "—") cycles = v || "—";
+          else if (k === "name" && name === "—") name = v || "—";
+          else if (k.includes("manufacturer") && manufacturer === "—") manufacturer = v || "—";
+          else if (k.includes("chemistry") && chemistry === "—") chemistry = v || "—";
+        }
+
+        const historyRows: { period: string; full: number; design: number }[] = [];
+        for (const tr of rows) {
+          const cells = Array.from(tr.querySelectorAll("td")).map((c) =>
+            (c.textContent || "").trim(),
+          );
+          if (cells.length >= 3) {
+            const f = parseMwh(cells[1]);
+            const d = parseMwh(cells[2]);
+            if (f && d && cells[0].match(/\d{4}-\d{2}-\d{2}/)) {
+              historyRows.push({ period: cells[0], full: f, design: d });
+            }
+          }
+        }
+
+        if (!designMwh || !fullMwh) {
+          alert("Could not find Design Capacity and Full Charge Capacity in this file. Please upload a valid Windows powercfg /batteryreport HTML file.");
+          return;
+        }
+
+        const healthPct = Math.min(100, Math.round((fullMwh / designMwh) * 100));
+        const wearPct = Math.max(0, 100 - healthPct);
+
+        lastParsed = {
+          designMwh,
+          fullMwh,
+          healthPct,
+          wearPct,
+          cycles,
+          name,
+          manufacturer,
+          chemistry,
+          historyRows: historyRows.slice(-12),
+        };
+
+        renderResults(lastParsed);
+      }
+
+      function renderResults(d: any) {
+        const elHealth = document.getElementById("r-health");
+        const elWear = document.getElementById("r-wear");
+        const elFull = document.getElementById("r-full");
+        const elDesign = document.getElementById("r-design");
+        const elCycles = document.getElementById("r-cycles");
+        const vTitle = document.getElementById("r-verdict-title");
+        const vDesc = document.getElementById("r-verdict-desc");
+        const metaEl = document.getElementById("r-meta");
+        const histCard = document.getElementById("history-card");
+        const histBody = document.getElementById("r-history-body");
+
+        if (elHealth) {
+          elHealth.textContent = `${d.healthPct}%`;
+          elHealth.style.color =
+            d.healthPct >= 80 ? "#22c55e" : d.healthPct >= 60 ? "#f59e0b" : "#ef4444";
+        }
+        if (elWear) elWear.textContent = `${d.wearPct}%`;
+        if (elFull) elFull.textContent = d.fullMwh.toLocaleString();
+        if (elDesign) elDesign.textContent = d.designMwh.toLocaleString();
+        if (elCycles) elCycles.textContent = d.cycles;
+
+        if (vTitle && vDesc) {
+          if (d.healthPct >= 80) {
+            vTitle.textContent = "Healthy Battery";
+            vTitle.style.color = "#22c55e";
+            vDesc.textContent = `Your battery retains ${d.healthPct}% of its factory design capacity (${d.wearPct}% wear). No replacement needed.`;
+          } else if (d.healthPct >= 60) {
+            vTitle.textContent = "Moderate Wear";
+            vTitle.style.color = "#f59e0b";
+            vDesc.textContent = `Your battery has lost ${d.wearPct}% of its original capacity. Still usable, though runtime is noticeably shorter.`;
+          } else {
+            vTitle.textContent = "Significant Wear — Consider Replacement";
+            vTitle.style.color = "#ef4444";
+            vDesc.textContent = `Only ${d.healthPct}% of original capacity remains (${d.wearPct}% wear). Replacing the battery will restore full portability.`;
+          }
+        }
+
+        if (metaEl) {
+          metaEl.innerHTML = `
+            <div class="meta-item"><div class="meta-k">Battery Name</div><div class="meta-v">${d.name}</div></div>
+            <div class="meta-item"><div class="meta-k">Manufacturer</div><div class="meta-v">${d.manufacturer}</div></div>
+            <div class="meta-item"><div class="meta-k">Chemistry</div><div class="meta-v">${d.chemistry}</div></div>
+          `;
+        }
+
+        if (histCard && histBody && d.historyRows.length > 0) {
+          histCard.style.display = "block";
+          histBody.innerHTML = d.historyRows
+            .map((r: any) => {
+              const hPct = Math.min(100, Math.round((r.full / r.design) * 100));
+              return `<tr><td>${r.period}</td><td>${r.full.toLocaleString()} mWh</td><td>${r.design.toLocaleString()} mWh</td><td>${hPct}%</td></tr>`;
+            })
+            .join("");
+        } else if (histCard) {
+          histCard.style.display = "none";
+        }
+
+        resultsArea?.classList.add("visible");
+      }
+
+      btnSample?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const sampleHtml = `
+          <html><body>
+            <table>
+              <tr><td>NAME</td><td>DELL 6GTPY87</td></tr>
+              <tr><td>MANUFACTURER</td><td>SMP</td></tr>
+              <tr><td>CHEMISTRY</td><td>LION</td></tr>
+              <tr><td>DESIGN CAPACITY</td><td>56,000 mWh</td></tr>
+              <tr><td>FULL CHARGE CAPACITY</td><td>47,600 mWh</td></tr>
+              <tr><td>CYCLE COUNT</td><td>184</td></tr>
+            </table>
+            <table>
+              <tr><td>2026-09-01 - 2026-10-01</td><td>50,120 mWh</td><td>56,000 mWh</td></tr>
+              <tr><td>2026-10-01 - 2026-11-01</td><td>48,900 mWh</td><td>56,000 mWh</td></tr>
+              <tr><td>2026-11-01 - 2026-12-01</td><td>47,600 mWh</td><td>56,000 mWh</td></tr>
+            </table>
+          </body></html>`;
+        parseReportHtml(sampleHtml);
+      });
+
+      document.getElementById("btn-copy-summary")?.addEventListener("click", () => {
+        if (!lastParsed) return;
+        const txt = `Battery Health: ${lastParsed.healthPct}% (${lastParsed.wearPct}% wear) | Full Charge: ${lastParsed.fullMwh} mWh / Design: ${lastParsed.designMwh} mWh | Cycles: ${lastParsed.cycles}`;
+        navigator.clipboard?.writeText(txt);
+      });
+
+      document.getElementById("btn-export-json")?.addEventListener("click", () => {
+        if (!lastParsed) return;
+        const blob = new Blob([JSON.stringify(lastParsed, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `battery-report-summary-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
+  </script>
+</Base>
