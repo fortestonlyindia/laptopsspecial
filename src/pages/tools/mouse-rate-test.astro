@@ -1196,8 +1196,8 @@ const faqSchema = {
         <div class="faq-q">What polling rate does this tool support?</div><div
           class="faq-a"
         >
-          This tool reads events using the getCoalescedEvents() API, and
-          pointerrawupdate where the browser supports it, so it reflects your
+          This tool reads events using the <a href="https://developer.mozilla.org/en-US/docs/Web/API/PointerEvent/getCoalescedEvents" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">getCoalescedEvents()</a> API, and
+          <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/pointerrawupdate_event" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">pointerrawupdate</a> where the browser supports it, so it reflects your
           mouse's true report rate far more accurately than a plain mousemove
           counter. In practice, most Chromium browsers reliably read up to
           roughly 1500–2000Hz; readings above that depend on your OS, USB port,

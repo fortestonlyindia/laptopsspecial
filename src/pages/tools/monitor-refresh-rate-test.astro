@@ -1306,8 +1306,9 @@ const webPageSchema = {
     <h2 style="margin-top:2rem;">How This Tool Measures Your Refresh Rate</h2>
     <p>
       The browser can't read your monitor's EDID directly, so this test uses
-      <code>requestAnimationFrame()</code> — a callback the browser fires in sync
-      with your display's vertical refresh. By timing the gap between consecutive
+      <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>requestAnimationFrame()</code></a> — a callback the browser fires in sync
+      with your display's vertical refresh. (If your display is stuck at 60Hz, see
+      <a href="https://support.microsoft.com/en-us/windows/change-the-refresh-rate-on-your-monitor-in-windows-c8ea729e-0678-015c-c415-f806f04aae5a" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Microsoft's refresh rate guide</a>.) By timing the gap between consecutive
       callbacks over a rolling window, we calculate a live Hz reading, then track
       the average, min, max, and — uniquely — a
       <strong>stability grade</strong> based on how consistent your frame timing actually

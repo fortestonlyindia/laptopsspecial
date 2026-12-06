@@ -1573,8 +1573,8 @@ const faqSchema = {
     </p>
     <p>
       This is different from what this tool measures. Rapid Trigger is a
-      hardware-level actuation behavior set inside the keyboard's own firmware -
-      a browser can't detect or test it directly, since JavaScript only sees a
+      keyboard's own firmware - a browser can't detect or test it directly,
+      since JavaScript <a href="https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">KeyboardEvent</a> (per the <a href="https://www.w3.org/TR/uievents/" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">W3C UI Events spec</a>) only sees a
       key as "pressed" or "released," not how far the switch has traveled. If
       your keyboard supports Rapid Trigger, you'll configure and test its
       sensitivity in the manufacturer's own software (e.g. Wooting, SteelSeries
