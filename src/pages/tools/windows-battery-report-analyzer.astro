@@ -424,26 +424,34 @@ const faqSchema = {
     </div>
 
     <div style="margin-top:2rem;">
-      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">How It Works &amp; Frequently Asked Questions</h2>
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">How to Use</h2>
       <div class="meta-grid">
-        <div class="meta-item">
-          <div class="meta-k">Official Windows Command</div>
-          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
-            <code>powercfg /batteryreport</code> is built into Windows 10 &amp; 11 (see <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Microsoft PowerCfg docs</a>). It exports an HTML report straight from your battery's ACPI/SMBus firmware.
-          </div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-k">What Health % Is Good?</div>
-          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
-            <strong>80%+</strong> is healthy, <strong>60–79%</strong> indicates moderate wear, and <strong>under 60%</strong> means replacement is recommended—especially before buying a used laptop.
-          </div>
-        </div>
-        <div class="meta-item">
-          <div class="meta-k">100% Local Privacy</div>
-          <div class="meta-v" style="font-weight:400;color:var(--text2);line-height:1.6;">
-            Your HTML file is parsed in-memory via <code>DOMParser</code> and never leaves your browser.
-          </div>
-        </div>
+        <div class="meta-item"><div class="meta-k">Step 1</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Open Command Prompt or PowerShell and run <code>powercfg /batteryreport</code>.</div></div>
+        <div class="meta-item"><div class="meta-k">Step 2</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Upload the generated <code>battery-report.html</code> from your user folder above.</div></div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">How It Works</h2>
+      <p style="font-size:0.86rem;color:var(--text2);line-height:1.7;margin-bottom:1rem;">
+        Windows reads your battery's ACPI/SMBus firmware directly via <a href="https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Microsoft PowerCfg</a>. This analyzer parses that HTML file locally in your browser using <code>DOMParser</code>—nothing is uploaded.
+      </p>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">What Results Mean</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-k" style="color:#22c55e;">80–100% Health</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Healthy battery; normal wear for age.</div></div>
+        <div class="meta-item"><div class="meta-k" style="color:#f59e0b;">60–79% Health</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Noticeable wear; shorter unplugged runtime.</div></div>
+        <div class="meta-item"><div class="meta-k" style="color:#ef4444;">Below 60% Health</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Degraded cells; replacement recommended.</div></div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">Common Problems &amp; Solutions</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-k">Cycle Count shows "—"</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Some OEM battery controllers don't report cycle count to Windows; rely on Health % and Full Charge mWh instead.</div></div>
+        <div class="meta-item"><div class="meta-k">Full Charge &gt; Design Capacity</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Normal on brand-new batteries due to manufacturing tolerance; capped at 100% health here.</div></div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">FAQs</h2>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-k">Where is battery-report.html saved?</div><div class="meta-v" style="font-weight:400;color:var(--text2);">Usually in <code>C:\Users\YourName\battery-report.html</code> (Windows prints the exact path after running the command).</div></div>
+        <div class="meta-item"><div class="meta-k">Is my file uploaded anywhere?</div><div class="meta-v" style="font-weight:400;color:var(--text2);">No. Everything runs locally in your browser.</div></div>
       </div>
 
       <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin:1.5rem 0 0.75rem;">Related Tools</h2>

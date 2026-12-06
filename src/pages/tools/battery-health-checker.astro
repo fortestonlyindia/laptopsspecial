@@ -382,34 +382,52 @@ const faqSchema = {
   </div>
 
   <div class="content-section">
-    <h2>What This Browser Tool Can &amp; Cannot Measure</h2>
+    <h2>How to Use</h2>
     <div class="info-grid">
       <div class="info-card">
-        <div class="info-card-title">Live Charge &amp; Adapter Detection</div>
-        <div class="info-card-desc">
-          Verifies whether your laptop recognizes the AC charger immediately when
-          plugged in and tracks live charge percentage updates.
-        </div>
+        <div class="info-card-title">1. Open in Chrome or Edge</div>
+        <div class="info-card-desc">Telemetry starts automatically on page load — no button clicks or installs needed.</div>
       </div>
       <div class="info-card">
-        <div class="info-card-title">Real-Time Drain Rate</div>
-        <div class="info-card-desc">
-          Measures percentage drop over time while unplugged to estimate how many
-          hours your battery lasts under current load.
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="info-card-title">Why Wear % Needs powercfg</div>
-        <div class="info-card-desc">
-          Web browsers restrict access to Design Capacity (mWh) and Cycle Count
-          per the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">MDN Battery Status API spec</a>.
-          Use our <a href="/tools/windows-battery-report-analyzer/" style="color:var(--accent);" data-astro-reload>Windows Battery Report Analyzer</a>
-          for full hardware wear stats.
-        </div>
+        <div class="info-card-title">2. Test AC &amp; Battery</div>
+        <div class="info-card-desc">Unplug your charger for 1–2 minutes to measure live <code>%/hr</code> drain, then plug it back in to verify instant AC detection.</div>
       </div>
     </div>
 
-    <h2>Frequently Asked Questions</h2>
+    <h2>How It Works</h2>
+    <p>
+      This tool reads live power telemetry through the browser's <a href="https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API" target="_blank" rel="noopener noreferrer" style="color:var(--accent);"><code>navigator.getBattery()</code></a> API and tracks charge percentage changes over elapsed time. For hardware-level mWh wear and cycle count (which browsers block for privacy), use our <a href="/tools/windows-battery-report-analyzer/" style="color:var(--accent);" data-astro-reload>Windows Battery Report Analyzer</a>.
+    </p>
+
+    <h2>What Results Mean</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-title">Drain Rate: 8–18%/hr</div>
+        <div class="info-card-desc">Normal for web browsing or office work (5–10 hours of runtime).</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Drain Rate: 25%+/hr</div>
+        <div class="info-card-desc">High load (gaming, video calls, high brightness) or significant battery wear.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Power Source Flip-Flop</div>
+        <div class="info-card-desc">If status switches between Charging and On Battery while plugged in, check the cable or DC/USB-C port.</div>
+      </div>
+    </div>
+
+    <h2>Common Problems &amp; Solutions</h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="info-card-title">"Plugged in, not charging"</div>
+        <div class="info-card-desc">Many laptops cap charging at 80% for battery longevity. Check Lenovo Vantage, Dell Power Manager, or ASUS MyASUS.</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-title">Time remaining says "Calculating..."</div>
+        <div class="info-card-desc">Windows needs 30–90 seconds after unplugging before the OS reports a stable time estimate.</div>
+      </div>
+    </div>
+
+    <h2>FAQs</h2>
     <div class="info-grid">
       <div class="info-card">
         <div class="info-card-title">Can a browser read exact wear % or cycle count?</div>
@@ -432,7 +450,7 @@ const faqSchema = {
       </div>
     </div>
 
-    <h2>Related Diagnostic Tools</h2>
+    <h2>Related Tools</h2>
     <div class="info-grid">
       <a href="/tools/windows-battery-report-analyzer/" class="info-card" style="text-decoration:none;" data-astro-reload>
         <div class="info-card-title">Windows Battery Report Analyzer &rarr;</div>

@@ -342,8 +342,42 @@ const faqSchema = {
     <div id="checklist-root"></div>
 
     <div style="margin-top:2rem;">
-      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">Laptop Inspection Tips &amp; FAQ</h2>
-      <div class="meta-inputs" style="margin-bottom:1rem;">
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.6rem;">How to Use</h2>
+      <p style="font-size:0.85rem;color:var(--text2);line-height:1.7;margin-bottom:1.25rem;">
+        Pick a preset (<strong>Used / Refurbished</strong>, <strong>New Gaming</strong>, or <strong>Work / Student</strong>), enter the laptop model, run the linked browser tests, mark each item <strong>Pass</strong> or <strong>Fail</strong>, and export a PDF report.
+      </p>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.6rem;">How It Works</h2>
+      <p style="font-size:0.85rem;color:var(--text2);line-height:1.7;margin-bottom:1.25rem;">
+        Everything runs locally in your browser. Your Pass/Fail progress and laptop notes are saved in <code>localStorage</code> so you don't lose your place while opening diagnostic tests in new tabs.
+      </p>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">What Results Mean</h2>
+      <div class="meta-inputs" style="margin-bottom:1.25rem;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:#22c55e;display:block;margin-bottom:0.25rem;">90–100% Readiness</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.55;">Hardware checks out cleanly; safe to purchase or accept delivery.</span>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:#ef4444;display:block;margin-bottom:0.25rem;">Any Critical Fail</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.55;">Dead keys, BIOS/MDM locks, or heavy battery wear (&lt; 60%) should be negotiated or rejected.</span>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">Common Problems &amp; Solutions</h2>
+      <div class="meta-inputs" style="margin-bottom:1.25rem;">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.25rem;">Screen stuck at 60Hz on a 144Hz laptop</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.55;">Check Windows Display Settings &rarr; Advanced display before assuming a wrong panel was installed.</span>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
+          <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.25rem;">BIOS password or MDM lock on used PC</strong>
+          <span style="font-size:0.8rem;color:var(--text2);line-height:1.55;">Do not buy if the seller cannot remove the BIOS password or Computrace/MDM enrollment in front of you.</span>
+        </div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">FAQs</h2>
+      <div class="meta-inputs" style="margin-bottom:1.25rem;">
         <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;">
           <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.3rem;">What should I check first on a used laptop?</strong>
           <span style="font-size:0.8rem;color:var(--text2);line-height:1.6;">Check the screen for dead pixels/bleed, test every key, inspect battery wear via <code>powercfg /batteryreport</code>, and confirm no BIOS or MDM lock exists.</span>
@@ -352,6 +386,22 @@ const faqSchema = {
           <strong style="font-size:0.86rem;color:var(--text);display:block;margin-bottom:0.3rem;">Is my progress saved while testing?</strong>
           <span style="font-size:0.8rem;color:var(--text2);line-height:1.6;">Yes. Every Pass/Fail status and note is saved locally in your browser, and linked hardware tests open in a new tab.</span>
         </div>
+      </div>
+
+      <h2 style="font-size:1.15rem;font-weight:700;color:var(--text);margin-bottom:0.75rem;">Related Tools</h2>
+      <div class="meta-inputs" style="margin-bottom:1.25rem;">
+        <a href="/tools/screen-test/" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-decoration:none;" data-astro-reload>
+          <strong style="font-size:0.86rem;color:var(--accent);display:block;">Screen Dead Pixel Test &rarr;</strong>
+          <span style="font-size:0.78rem;color:var(--text2);">Inspect dead/stuck pixels and backlight bleed.</span>
+        </a>
+        <a href="/tools/windows-battery-report-analyzer/" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-decoration:none;" data-astro-reload>
+          <strong style="font-size:0.86rem;color:var(--accent);display:block;">Windows Battery Report Analyzer &rarr;</strong>
+          <span style="font-size:0.78rem;color:var(--text2);">Check exact battery wear % and cycle count.</span>
+        </a>
+        <a href="/tools/keyboard-latency-tester/" style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1rem;text-decoration:none;" data-astro-reload>
+          <strong style="font-size:0.86rem;color:var(--accent);display:block;">Full 104-Key Keyboard Tester &rarr;</strong>
+          <span style="font-size:0.78rem;color:var(--text2);">Test every key, NKRO, and switch chatter.</span>
+        </a>
       </div>
 
       <p style="font-size:0.78rem;color:var(--muted);border-top:1px solid var(--border);padding-top:1rem;">
