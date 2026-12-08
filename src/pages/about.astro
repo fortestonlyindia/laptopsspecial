@@ -3,7 +3,7 @@ import Base from '@layouts/Base.astro';
 ---
 <Base
   title="About — Laptops Special"
-  description="Learn about Laptops Special, built by Manoj Mharana — free browser-based diagnostic tools for keyboards, mice, monitors, screens, webcams, and audio."
+  description="Learn about Laptops Special, built by Manoj Mharana — 14 free browser-based diagnostic tools for CPU, GPU, RAM, SSD, internet speed, battery health, keyboards, mice, monitors, and audio/video."
   canonical="https://laptopsspecial.com/about/"
 >
 <style>
@@ -101,15 +101,32 @@ import Base from '@layouts/Base.astro';
 
 <div class="page-hero">
   <div class="page-eyebrow">About Laptops Special</div>
-  <h1>Browser-Based PC Hardware Diagnostics</h1>
-  <p>Fast, transparent diagnostic tools for keyboards, mice, displays, webcams, and audio — running locally in your browser with zero downloads or signups.</p>
+  <h1>Browser-Based PC &amp; Laptop Diagnostics</h1>
+  <p>14 free, transparent diagnostic tools for CPU, GPU, RAM, SSD, internet speed, battery health, keyboards, mice, displays, webcams, and audio — running locally in your browser with zero downloads or signups.</p>
 </div>
 
 <div class="content-wrap">
   <div class="section">
     <h2>Why Laptops Special Exists</h2>
-    <p>Laptops Special is built and maintained by <strong>Manoj Mharana</strong>. Most everyday hardware complaints—like a 144Hz monitor silently running at 60Hz, a mouse shipping below its rated polling rate, or a single chattering key—turn out to be cable, port, or OS configuration issues rather than broken hardware.</p>
-    <p>Instead of asking users to install heavy desktop utilities or create an account just to check a key or screen, every tool here uses standard browser APIs (<code>performance.now()</code>, <code>PointerEvent.getCoalescedEvents()</code>, <code>requestAnimationFrame()</code>, and the Web Audio/MediaDevices APIs) so you get clear numbers and honest context about browser measurement limits.</p>
+    <p>Laptops Special is an independent web diagnostics project built and maintained by <strong>Manoj Mharana</strong>. Most everyday hardware complaints — like a 144Hz monitor silently running at 60Hz, a mouse shipping below its rated polling rate, a sluggish Wi-Fi link, or thermal throttling under load — turn out to be cable, port, power-plan, or OS configuration issues rather than broken hardware.</p>
+    <p>Instead of asking users to install heavy desktop utilities or create an account just to run a quick check, all 14 tools here use standard browser APIs (<code>performance.now()</code>, <code>PointerEvent.getCoalescedEvents()</code>, <code>requestAnimationFrame()</code>, <code>WebGL2</code>, <code>Web Workers</code>, <code>OPFS</code>, <code>Battery Status API</code>, and <code>Web Audio/MediaDevices</code>) so you get clear numbers and honest context about browser measurement limits.</p>
+  </div>
+
+  <div class="section">
+    <h2>Author &amp; Developer Profile</h2>
+    <p><strong>Manoj Mharana</strong> — Founder &amp; Developer of Laptops Special. Focused on client-side web engineering, browser hardware APIs, and privacy-first PC diagnostic utilities built with Astro and TypeScript.</p>
+    <p>Every tool on this site is written, tested across Chromium (Chrome, Edge, Brave) and Firefox, and documented with explicit browser limitations rather than inflated benchmark claims.</p>
+  </div>
+
+  <div class="section">
+    <h2>Testing Methodology &amp; Verification</h2>
+    <p>Browser sandboxing prevents web pages from reading raw kernel drivers directly. Rather than hiding those boundaries, we document the exact APIs, math, and confidence levels behind every test on our <a href="/how-accurate-are-these-tests/" style="color:var(--accent);" data-astro-reload>Testing Methodology</a> page.</p>
+    <p>Where tools rely on platform standards or vendor documentation — such as Khronos WebGL 2.0, W3C Pointer Events, MDN Web APIs, and Microsoft's <code>powercfg /batteryreport</code> specification — we link directly to those primary technical references and recommend pairing browser checks with native utilities when hardware-level certification is needed.</p>
+  </div>
+
+  <div class="section">
+    <h2>Corrections &amp; Feedback Process</h2>
+    <p>Browser updates, OS power-saving policies, and privacy flags (such as Battery API masking in Brave or pointer coalescing changes in Chromium) can affect how diagnostics behave. When a user reports a bug or discrepancy via our <a href="/contact/" style="color:var(--accent);" data-astro-reload>Contact page</a> or <a href="mailto:contact@laptopsspecial.com" style="color:var(--accent);">contact@laptopsspecial.com</a>, we reproduce the issue across browsers, ship a fix or document the limitation, and update the tool and guide revision dates.</p>
   </div>
 
   <div class="section">

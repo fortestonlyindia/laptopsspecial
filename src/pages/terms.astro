@@ -3,10 +3,10 @@ import Legal from '@layouts/Legal.astro';
 ---
 <Legal
   title="Terms and Conditions — Laptops Special"
-  description="Terms and Conditions for using Laptops Special. Read our terms before using our free keyboard and mouse testing tools."
-  canonical="https://laptopsspecial.com/terms"
+  description="Terms and Conditions for using Laptops Special. Read our terms before using our 14 free browser-based PC and laptop diagnostic tools."
+  canonical="https://laptopsspecial.com/terms/"
   heading="Terms and Conditions"
-  lastUpdated="June 2026"
+  lastUpdated="December 2026"
 >
 
 <p>Please read these Terms and Conditions carefully before using <a href="https://laptopsspecial.com">laptopsspecial.com</a> (the "Website") operated by Laptops Special ("we", "us", "our"). By accessing or using our Website, you agree to be bound by these Terms.</p>
@@ -15,12 +15,20 @@ import Legal from '@layouts/Legal.astro';
 <p>By accessing and using this Website, you accept and agree to be bound by these Terms and Conditions and our Privacy Policy. If you do not agree to these Terms, please do not use our Website.</p>
 
 <h2>2. Description of Services</h2>
-<p>Laptops Special provides free, browser-based tools for testing and diagnosing computer peripherals, including:</p>
+<p>Laptops Special provides 14 free, browser-based diagnostic tools for testing computer peripherals, system components, and connectivity, including:</p>
 <ul>
-  <li>Keyboard Tester (latency, scan rate, key press detection)</li>
-  <li>Mouse Rate Test (polling rate, click latency, movement speed)</li>
+  <li>Keyboard Tester (latency, scan rate, NKRO, key press detection)</li>
+  <li>Mouse Rate Test (polling rate, click latency, jitter, movement speed)</li>
+  <li>Monitor Refresh Rate Test (live Hz, frame consistency, VRR check)</li>
+  <li>Screen Test (dead/stuck pixels, backlight bleed, color uniformity)</li>
+  <li>Webcam, Mic &amp; Speaker Test (camera FPS, mic waveform/clipping, stereo channels)</li>
+  <li>Image Metadata Cleaner (local EXIF, GPS, and camera metadata stripping)</li>
+  <li>Battery Health Checker &amp; Windows Battery Report Analyzer (live charge %, wear %, cycle count)</li>
+  <li>Internet Speed Test (download/upload Mbps, ping, jitter, packet loss)</li>
+  <li>CPU, GPU/WebGL2, RAM &amp; SSD Storage Benchmarks (Web Workers, 3D FPS, TypedArray, OPFS)</li>
+  <li>PC System Info Checker &amp; Full Diagnostic Report (system summary and PDF/JSON export)</li>
 </ul>
-<p>All tools are provided "as is" for informational and diagnostic purposes only. Results are estimates based on browser API measurements and may vary from manufacturer specifications.</p>
+<p>All tools are provided "as is" for informational and diagnostic purposes only. Results are estimates based on browser API measurements and may vary from manufacturer specifications or native driver utilities.</p>
 
 <h2>3. Use of the Website</h2>
 <p>You agree to use this Website only for lawful purposes and in a manner that does not infringe the rights of others. You must not:</p>
@@ -34,7 +42,7 @@ import Legal from '@layouts/Legal.astro';
 
 <h2>4. Accuracy of Tool Results</h2>
 <div class="highlight-box">
-  <strong>Disclaimer on Tool Accuracy:</strong> Our keyboard and mouse testing tools provide estimates based on browser JavaScript APIs (such as <code>performance.now()</code> and <code>mousemove</code> events). Results are influenced by your operating system, browser version, hardware, and system load. They should not be used as a definitive benchmark or substitute for professional hardware testing equipment.
+  <strong>Disclaimer on Tool Accuracy:</strong> Our 14 diagnostic tools provide estimates based on standard browser APIs (such as <code>performance.now()</code>, <code>PointerEvent.getCoalescedEvents()</code>, <code>requestAnimationFrame()</code>, <code>WebGL2</code>, <code>Web Workers</code>, <code>OPFS</code>, <code>Fetch</code>, and the <code>Battery Status API</code>). Results are influenced by your operating system, browser version, power plan, network conditions, and system load. They should not be used as a definitive benchmark or substitute for certified hardware testing equipment.
 </div>
 
 <h2>5. Intellectual Property</h2>

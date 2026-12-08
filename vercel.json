@@ -26,6 +26,76 @@
       "permanent": true
     },
     {
+      "source": "/keyboard-tester",
+      "destination": "/tools/keyboard-latency-tester/",
+      "permanent": true
+    },
+    {
+      "source": "/keyboard-tester/",
+      "destination": "/tools/keyboard-latency-tester/",
+      "permanent": true
+    },
+    {
+      "source": "/mouse-polling-rate-test",
+      "destination": "/tools/mouse-rate-test/",
+      "permanent": true
+    },
+    {
+      "source": "/mouse-polling-rate-test/",
+      "destination": "/tools/mouse-rate-test/",
+      "permanent": true
+    },
+    {
+      "source": "/dead-pixel-test",
+      "destination": "/tools/screen-test/",
+      "permanent": true
+    },
+    {
+      "source": "/dead-pixel-test/",
+      "destination": "/tools/screen-test/",
+      "permanent": true
+    },
+    {
+      "source": "/laptop-battery-health",
+      "destination": "/tools/battery-health-checker/",
+      "permanent": true
+    },
+    {
+      "source": "/laptop-battery-health/",
+      "destination": "/tools/battery-health-checker/",
+      "permanent": true
+    },
+    {
+      "source": "/webcam-test",
+      "destination": "/tools/webcam-mic-speaker-test/",
+      "permanent": true
+    },
+    {
+      "source": "/webcam-test/",
+      "destination": "/tools/webcam-mic-speaker-test/",
+      "permanent": true
+    },
+    {
+      "source": "/microphone-test",
+      "destination": "/tools/webcam-mic-speaker-test/",
+      "permanent": true
+    },
+    {
+      "source": "/microphone-test/",
+      "destination": "/tools/webcam-mic-speaker-test/",
+      "permanent": true
+    },
+    {
+      "source": "/internet-speed-test",
+      "destination": "/tools/internet-speed-test/",
+      "permanent": true
+    },
+    {
+      "source": "/internet-speed-test/",
+      "destination": "/tools/internet-speed-test/",
+      "permanent": true
+    },
+    {
       "source": "/:path([^.]+[^/])",
       "destination": "/:path/",
       "permanent": true
