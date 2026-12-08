@@ -1,0 +1,50 @@
+---
+export interface Props {
+  slot: string;
+  variant?: "banner" | "mid" | "footer";
+}
+
+const { slot, variant = "banner" } = Astro.props;
+const minHeight = variant === "mid" ? "250px" : "90px";
+---
+
+<div class={`ad-slot-wrap ad-slot-${variant}`} aria-label="Advertisement">
+  <span class="ad-slot-label">Advertisement</span>
+  <div class="ad-slot-inner" style={`min-height:${minHeight};`}>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client="ca-pub-9519394867922982"
+      data-ad-slot={slot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    ></ins>
+    <script is:inline>
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch (e) {}
+    </script>
+  </div>
+</div>
+
+<style>
+  .ad-slot-wrap {
+    margin: 1.5rem auto;
+    max-width: 100%;
+    text-align: center;
+  }
+  .ad-slot-label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .ad-slot-inner {
+    width: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+</style>

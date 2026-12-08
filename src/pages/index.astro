@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import Base from "@layouts/Base.astro";
+import AdUnit from "../components/AdUnit.astro";
 import deskHardware from "@assets/desk-hardware.jpg";
 import displayStudio from "@assets/display-studio.jpg";
 
@@ -983,6 +984,9 @@ const faqSchema = {
   </div>
 
   <!-- VISUAL SHOWCASE -->
+  <div style="max-width:1100px;margin:0 auto;padding:0 1rem;">
+    <AdUnit slot="3086687437" variant="footer" />
+  </div>
   <div class="visual-showcase">
     <div class="showcase-card">
       <Image
@@ -1455,6 +1459,8 @@ const faqSchema = {
           </div>
         </a>
       </div>
+
+      <AdUnit slot="4316008624" variant="mid" />
 
       <h2>Frequently Asked Questions</h2>
       <div class="faq-list">

@@ -1165,13 +1165,6 @@ const currentYear = new Date().getFullYear();
         });
       }
 
-      function initAdsRefresh() {
-        try {
-          ((window as any).adsbygoogle =
-            (window as any).adsbygoogle || []).push({});
-        } catch (e) {}
-      }
-
       function initToolSearch() {
         const btn = document.getElementById("nav-search-btn");
         const modal = document.getElementById("tool-search-modal");
@@ -1343,7 +1336,6 @@ const currentYear = new Date().getFullYear();
         initThemeToggle();
         initMobileNav();
         initNavActiveState();
-        initAdsRefresh();
         initNavScrollHide();
         initToolsDropdown();
         initToolSearch();

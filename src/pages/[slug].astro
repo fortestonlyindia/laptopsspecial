@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import AdUnit from "../components/AdUnit.astro";
 import {
     getAllPostSlugs,
     getPostBySlug,
@@ -1217,6 +1218,8 @@ const breadcrumbSchema = {
                 </div>
             )
         }
+
+        <AdUnit slot="4316008624" variant="mid" />
 
         {
                     post.faqs?.length > 0 && (

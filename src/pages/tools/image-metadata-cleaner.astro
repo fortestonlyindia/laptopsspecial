@@ -1,6 +1,7 @@
 ---
 // src/pages/tools/image-metadata-cleaner.astro
 import Base from '../../layouts/Base.astro';
+import AdUnit from '../../components/AdUnit.astro';
 // import AiWatermarkRemover from '../../components/AiWatermarkRemover.astro'; // file missing in project, re-enable when it exists
 import MetadataBatchLab from '../../components/MetadataBatchLab.astro';
 
@@ -140,6 +141,8 @@ const audiences = [
 
     <!-- NEW: who uses this -->
     <section class="tool-audience" aria-labelledby="who-uses">
+      <AdUnit slot="3984836138" variant="banner" />
+
       <h2 id="who-uses">Who Uses This Tool</h2>
       <div class="audience-grid">
         {audiences.map((a) => (
@@ -201,6 +204,8 @@ const audiences = [
 
     <!-- Honest Technical Breakdown (Matches Laptops Special's Transparency Ethos) -->
     <section class="tool-guide">
+      <AdUnit slot="4316008624" variant="mid" />
+
       <h2>How It Works — And What Browser Scrubbing Can & Cannot Do</h2>
       <p>
         Most "watermark removers" claim to erase every trace of AI generation without explaining the difference between <strong>file headers</strong> and <strong>pixel steganography</strong>. Here is exactly what happens to your file in the browser:

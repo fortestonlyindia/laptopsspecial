@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import AdUnit from "../components/AdUnit.astro";
 import { getAllPosts, urlFor } from "../lib/sanity";
 
 const canonicalUrl = "https://laptopsspecial.com/keyboard-latency-guide/";
@@ -593,6 +594,8 @@ const breadcrumbSchema = {
             </li>
         </ul>
 
+        <AdUnit slot="4316008624" variant="mid" />
+
         <h2>Summary</h2>
         <p>
             Keyboard latency is a combination of scan rate, polling rate, and
@@ -606,6 +609,8 @@ const breadcrumbSchema = {
             The best first step? Test your current keyboard with our free tool
             and see what you're actually working with.
         </p>
+
+        <AdUnit slot="3086687437" variant="footer" />
 
         <div class="related-posts">
             <div class="related-title">Related Articles</div>

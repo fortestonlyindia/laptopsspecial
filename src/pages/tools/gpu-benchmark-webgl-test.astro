@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import AdUnit from "../../components/AdUnit.astro";
 
 const pageUrl = "https://laptopsspecial.com/tools/gpu-benchmark-webgl-test/";
 const siteUrl = "https://laptopsspecial.com/";
@@ -147,6 +148,8 @@ const faqSchema = {
     <h2 class="sec-h2">Graphics Capability Report</h2>
     <div class="cap-grid" id="g-caps"></div>
 
+    <AdUnit slot="3984836138" variant="banner" />
+
     <h2 class="sec-h2">How to Use</h2>
     <div class="info-grid">
       <div class="info-card"><div class="info-card-title">1. Check GPU Renderer</div><div class="info-card-desc">Confirm your discrete GPU (NVIDIA/AMD/Apple) is active instead of software rendering (SwiftShader).</div></div>
@@ -169,6 +172,8 @@ const faqSchema = {
       <div class="info-card"><div class="info-card-title">Renderer shows SwiftShader / llvmpipe</div><div class="info-card-desc">Hardware acceleration is disabled in browser settings. Enable "Use graphics acceleration when available" in Chrome/Edge.</div></div>
       <div class="info-card"><div class="info-card-title">Laptop uses iGPU instead of dGPU</div><div class="info-card-desc">Set your browser to High Performance in Windows Graphics Settings or NVIDIA Control Panel.</div></div>
     </div>
+
+    <AdUnit slot="4316008624" variant="mid" />
 
     <h2 class="sec-h2">FAQs</h2>
     <div class="info-grid">

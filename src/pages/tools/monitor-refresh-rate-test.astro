@@ -1,5 +1,6 @@
 ---
 import Base from "@layouts/Base.astro";
+import AdUnit from "../../components/AdUnit.astro";
 import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 import { getProductsByPage, urlFor } from "../../lib/sanity";
 
@@ -1294,6 +1295,8 @@ const webPageSchema = {
 
   <!-- CONTENT -->
   <div class="content-section">
+    <AdUnit slot="3984836138" variant="banner" />
+
     <h2>What Is Monitor Refresh Rate?</h2>
     <p>
       Refresh rate (Hz) is how many times per second your display redraws the
@@ -1438,6 +1441,8 @@ const webPageSchema = {
         </div>
       )
     }
+
+    <AdUnit slot="4316008624" variant="mid" />
 
     <h2 style="margin-top:2rem;">Frequently Asked Questions</h2>
     <div class="faq-list">

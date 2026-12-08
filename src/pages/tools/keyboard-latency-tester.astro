@@ -1,6 +1,7 @@
 ---
 import { getProductsByPage, urlFor } from "../../lib/sanity";
 import Base from "@layouts/Base.astro";
+import AdUnit from "@components/AdUnit.astro";
 import DiagnosticFlow from "../../components/DiagnosticFlow.astro";
 
 let products: any[] = [];
@@ -1533,6 +1534,8 @@ const faqSchema = {
     >
   </div>
   <div class="content-section">
+    <AdUnit slot="3984836138" variant="banner" />
+
     <h2>What is Keyboard Latency?</h2>
     <p>
       Keyboard latency is the delay between pressing a key and the signal being
@@ -1672,6 +1675,8 @@ const faqSchema = {
         </div>
       )
     }
+    <AdUnit slot="4316008624" variant="mid" />
+
     <h2 style="margin-top:2rem;">Frequently Asked Questions</h2>
     <div class="faq-list">
       <div class="faq-item">
