@@ -84,6 +84,12 @@ const faqSchema = {
     .info-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.6; }
     .sec-h2 { font-size: 1.15rem; font-weight: 700; color: var(--text); margin: 1.5rem 0 0.65rem; }
     .sec-p { font-size: 0.86rem; color: var(--text2); line-height: 1.7; margin-bottom: 1rem; }
+    @media (max-width: 640px) {
+      .hero { padding: 1.6rem 1rem 0.9rem; }
+      .action-bar { padding: 0.85rem 1rem; }
+      .sys-grid { grid-template-columns: 1fr; gap: 0.65rem; }
+      .sys-card { padding: 0.85rem 1rem; }
+    }
   </style>
 
   <div class="hero">

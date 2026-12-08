@@ -892,6 +892,14 @@ const faqSchema = {
       line-height: 1.65;
       padding: 0 1.1rem 0.95rem;
     }
+    @media (max-width: 640px) {
+      .hub-hero { padding: 2rem 1rem 1rem; }
+      .hero-actions { flex-direction: column; width: 100%; max-width: 320px; margin-left: auto; margin-right: auto; }
+      .hero-cta-primary, .hero-cta-secondary { width: 100%; text-align: center; }
+      .tool-grid { padding: 0.75rem 1rem 2rem; gap: 0.9rem; }
+      .tool-hub-card { padding: 1.15rem; }
+      .hub-content { padding: 0.75rem 1rem 3rem; }
+    }
   </style>
 
   <div class="hub-hero">

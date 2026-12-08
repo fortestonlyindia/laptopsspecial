@@ -585,6 +585,9 @@ const currentYear = new Date().getFullYear();
         flex: 1;
       }
       @media (max-width: 640px) {
+        nav {
+          padding: 0 0.85rem;
+        }
         .nav-links {
           display: none;
         }
@@ -592,16 +595,25 @@ const currentYear = new Date().getFullYear();
           display: flex;
           flex-direction: column;
           position: absolute;
-          top: 60px;
+          top: 64px;
           left: 0;
           right: 0;
+          max-height: calc(100vh - 64px);
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          z-index: 150;
           background: var(--bg2);
           border-bottom: 1px solid var(--border);
-          padding: 0.75rem 1rem;
+          padding: 0.75rem 1rem 1.25rem;
           gap: 0.25rem;
+          box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
         }
         .hamburger {
           display: flex !important;
+          min-width: 36px;
+          min-height: 36px;
+          align-items: center;
+          justify-content: center;
         }
       }
       .hamburger {
@@ -755,6 +767,18 @@ const currentYear = new Date().getFullYear();
         gap: 0.5rem;
       }
       @media (max-width: 520px) {
+        .tool-search-modal {
+          padding: 0.75rem;
+        }
+        .tool-search-box {
+          max-height: 88vh;
+          display: flex;
+          flex-direction: column;
+        }
+        .tool-search-results {
+          flex: 1;
+          max-height: none;
+        }
         .tool-search-grid {
           grid-template-columns: 1fr;
         }
