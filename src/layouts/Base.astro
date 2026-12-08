@@ -383,13 +383,15 @@ const currentYear = new Date().getFullYear();
           background 0.15s;
         white-space: nowrap;
       }
-      .nav-links a:hover,
-      .nav-links a[aria-current="page"] {
+      .nav-links > li > a:hover,
+      .nav-links > li > a[aria-current="page"],
+      .nav-dropdown-btn[aria-current="page"] {
         color: var(--accent);
         background: rgba(0, 212, 255, 0.08);
       }
-      [data-theme="light"] .nav-links a:hover,
-      [data-theme="light"] .nav-links a[aria-current="page"] {
+      [data-theme="light"] .nav-links > li > a:hover,
+      [data-theme="light"] .nav-links > li > a[aria-current="page"],
+      [data-theme="light"] .nav-dropdown-btn[aria-current="page"] {
         background: rgba(2, 132, 199, 0.08);
       }
       .nav-dropdown {
@@ -904,6 +906,18 @@ const currentYear = new Date().getFullYear();
         color: #e07a7a !important;
         text-decoration: none;
       }
+      main .faq-item,
+      main details,
+      main a.info-card {
+        transition: border-color 0.15s ease;
+      }
+      main .faq-item:hover,
+      main .faq-item[open],
+      main details:hover,
+      main details[open],
+      main a.info-card:hover {
+        border-color: var(--accent) !important;
+      }
     </style>
   </head>
   <body>
@@ -1194,15 +1208,25 @@ const currentYear = new Date().getFullYear();
         });
       }
       function initNavActiveState() {
+        const norm = (p: string) => p.replace(/\/+$/, "") || "/";
+        const cur = norm(location.pathname);
         document.querySelectorAll(".nav-links a").forEach((a) => {
-          const href = a.getAttribute("href") as string;
+          const href = a.getAttribute("href");
           if (href) {
+            const target = norm(href);
             const active =
-              href === location.pathname ||
-              (href !== "/" && location.pathname.startsWith(href));
+              target === cur ||
+              (target !== "/" && cur.startsWith(target + "/"));
             a.setAttribute("aria-current", active ? "page" : "false");
           }
         });
+        const toolsBtn = document.querySelector(".nav-dropdown-btn");
+        if (toolsBtn) {
+          toolsBtn.setAttribute(
+            "aria-current",
+            cur.startsWith("/tools") ? "page" : "false",
+          );
+        }
       }
 
       function initToolSearch() {
