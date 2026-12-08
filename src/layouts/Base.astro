@@ -575,7 +575,7 @@ const currentYear = new Date().getFullYear();
         transition: color 0.15s;
       }
       .footer-links a:hover {
-        color: var(--accent);
+        color: #e07a7a;
       }
       .footer-copy {
         color: var(--muted);
@@ -863,6 +863,14 @@ const currentYear = new Date().getFullYear();
         text-align: center;
         font-size: 0.86rem;
         color: var(--muted);
+      }
+    </style>
+    <style is:global>
+      main a:not([class*="btn"]):not([class*="cta"]):not([class*="card"]):not([class*="tool-item"]):not([class*="related"]):not([class*="badge"]):not(.nav-logo) {
+        transition: color 0.15s ease;
+      }
+      main a:not([class*="btn"]):not([class*="cta"]):not([class*="card"]):not([class*="tool-item"]):not([class*="related"]):not([class*="badge"]):not(.nav-logo):hover {
+        color: #e07a7a !important;
       }
     </style>
   </head>
