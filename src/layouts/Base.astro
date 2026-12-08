@@ -131,30 +131,6 @@ const currentYear = new Date().getFullYear();
     <!-- Pinterest Domain Verification -->
     <meta name="p:domain_verify" content="984baf798ab42119d28e305bd32b3623" />
 
-    <!-- Google Consent Mode v2 (runs before GTM) -->
-    <script is:inline>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        window.dataLayer.push(arguments);
-      }
-      (function () {
-        var saved = null;
-        try {
-          saved = localStorage.getItem("ls_cookie_consent");
-        } catch (e) {}
-        var denied = saved === "essential";
-        gtag("consent", "default", {
-          ad_storage: denied ? "denied" : "granted",
-          ad_user_data: denied ? "denied" : "granted",
-          ad_personalization: denied ? "denied" : "granted",
-          analytics_storage: denied ? "denied" : "granted",
-          functionality_storage: "granted",
-          security_storage: "granted",
-          wait_for_update: 500,
-        });
-      })();
-    </script>
-
     <!-- Google Tag Manager -->
     <script is:inline>
       (function (w, d, s, l, i) {
@@ -925,91 +901,6 @@ const currentYear = new Date().getFullYear();
         color: #e07a7a !important;
         text-decoration: none;
       }
-      .cookie-banner {
-        position: fixed;
-        bottom: 1rem;
-        left: 1rem;
-        right: 1rem;
-        max-width: 680px;
-        margin: 0 auto;
-        z-index: 950;
-        background: var(--bg2);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 1rem 1.2rem;
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
-        display: none;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        flex-wrap: wrap;
-      }
-      .cookie-banner.show {
-        display: flex;
-      }
-      .cookie-text {
-        flex: 1;
-        min-width: 240px;
-        font-size: 0.8rem;
-        color: var(--text2);
-        line-height: 1.55;
-      }
-      .cookie-text a {
-        color: var(--accent);
-        text-decoration: none;
-        font-weight: 600;
-      }
-      .cookie-text a:hover {
-        color: #e07a7a;
-      }
-      .cookie-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        flex-shrink: 0;
-      }
-      .cookie-btn-ess {
-        background: var(--bg3);
-        border: 1px solid var(--border);
-        color: var(--text2);
-        font-family: inherit;
-        font-size: 0.78rem;
-        font-weight: 600;
-        padding: 0.48rem 0.9rem;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      .cookie-btn-ess:hover {
-        border-color: var(--accent);
-        color: var(--text);
-      }
-      .cookie-btn-acc {
-        background: var(--accent);
-        border: none;
-        color: var(--accent-fg);
-        font-family: inherit;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 0.5rem 1rem;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      .cookie-btn-acc:hover {
-        opacity: 0.9;
-      }
-      .footer-cookie-btn {
-        background: none;
-        border: none;
-        padding: 0;
-        color: var(--muted);
-        font-family: inherit;
-        font-size: 0.8rem;
-        cursor: pointer;
-        transition: color 0.15s;
-      }
-      .footer-cookie-btn:hover {
-        color: var(--accent);
-      }
     </style>
   </head>
   <body>
@@ -1218,29 +1109,12 @@ const currentYear = new Date().getFullYear();
           <a href="/dmca/" data-astro-reload>DMCA</a>
           <a href="/privacy/" data-astro-reload>Privacy Policy</a>
           <a href="/terms/" data-astro-reload>Terms</a>
-          <button type="button" class="footer-cookie-btn" id="open-cookie-settings">Cookie Settings</button>
         </div>
         <p class="footer-copy">
           © {currentYear} Laptops Special — All Rights Reserved
         </p>
       </div>
     </footer>
-
-    <div
-      class="cookie-banner"
-      id="cookie-consent-banner"
-      role="dialog"
-      aria-label="Cookie consent"
-      hidden
-    >
-      <div class="cookie-text">
-        We use cookies for analytics, site preferences, and AdSense ads. All hardware diagnostic tests run 100% locally in your browser. <a href="/privacy/" data-astro-reload>Privacy Policy</a>
-      </div>
-      <div class="cookie-actions">
-        <button type="button" class="cookie-btn-ess" id="cookie-essential">Essential Only</button>
-        <button type="button" class="cookie-btn-acc" id="cookie-accept">Accept All</button>
-      </div>
-    </div>
 
     <button id="back-to-top" aria-label="Scroll back to top of page">↑</button>
 
@@ -1493,53 +1367,6 @@ const currentYear = new Date().getFullYear();
         }
       }
 
-      function initCookieConsent() {
-        const banner = document.getElementById("cookie-consent-banner");
-        const btnAccept = document.getElementById("cookie-accept");
-        const btnEss = document.getElementById("cookie-essential");
-        const btnSettings = document.getElementById("open-cookie-settings");
-        if (!banner || !btnAccept || !btnEss) return;
-
-        const applyConsent = (accepted: boolean) => {
-          const val = accepted ? "granted" : "denied";
-          try {
-            localStorage.setItem("ls_cookie_consent", accepted ? "accepted" : "essential");
-          } catch (e) {}
-          if (typeof (window as any).gtag === "function") {
-            (window as any).gtag("consent", "update", {
-              ad_storage: val,
-              ad_user_data: val,
-              ad_personalization: val,
-              analytics_storage: val,
-            });
-          }
-          try {
-            (window as any).clarity?.("consent", accepted);
-          } catch (e) {}
-          banner.classList.remove("show");
-          banner.hidden = true;
-        };
-
-        let saved: string | null = null;
-        try {
-          saved = localStorage.getItem("ls_cookie_consent");
-        } catch (e) {}
-
-        if (!saved) {
-          banner.hidden = false;
-          banner.classList.add("show");
-        }
-
-        btnAccept.onclick = () => applyConsent(true);
-        btnEss.onclick = () => applyConsent(false);
-        if (btnSettings) {
-          btnSettings.onclick = () => {
-            banner.hidden = false;
-            banner.classList.add("show");
-          };
-        }
-      }
-
       function initAll() {
         initThemeSync();
         initBackToTop();
@@ -1549,7 +1376,6 @@ const currentYear = new Date().getFullYear();
         initNavScrollHide();
         initToolsDropdown();
         initToolSearch();
-        initCookieConsent();
       }
 
       document.addEventListener("astro:page-load", initAll);
