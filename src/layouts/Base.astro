@@ -865,6 +865,24 @@ const currentYear = new Date().getFullYear();
         color: var(--muted);
       }
     </style>
+    <style is:global>
+      main a[style*="var(--accent)"],
+      main a[style*="#00d4ff"],
+      main a[style*="#0369a1"],
+      main .guide-wrap a,
+      main .hub-content p a,
+      main .m-content p a {
+        transition: color 0.15s ease;
+      }
+      main a[style*="var(--accent)"]:hover,
+      main a[style*="#00d4ff"]:hover,
+      main a[style*="#0369a1"]:hover,
+      main .guide-wrap a:hover,
+      main .hub-content p a:hover,
+      main .m-content p a:hover {
+        color: #e07a7a !important;
+      }
+    </style>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
