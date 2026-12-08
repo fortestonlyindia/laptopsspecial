@@ -908,15 +908,54 @@ const currentYear = new Date().getFullYear();
       }
       main .faq-item,
       main details,
-      main a.info-card {
-        transition: border-color 0.15s ease;
+      main .tool-hub-card,
+      main .showcase-card,
+      main .why-card,
+      main .info-card,
+      main .diag-step-card,
+      main .stat-card,
+      main .cap-item,
+      main .sys-card,
+      main .value-card,
+      main .tool-item,
+      main .contact-card,
+      main .blog-card,
+      main .related-card,
+      main .tool-mini-card,
+      main .audience-card,
+      main .crosslink-card {
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
       }
       main .faq-item:hover,
       main .faq-item[open],
       main details:hover,
       main details[open],
-      main a.info-card:hover {
+      main .tool-hub-card:hover,
+      main .showcase-card:hover,
+      main .why-card:hover,
+      main .info-card:hover,
+      main .diag-step-card:hover,
+      main .stat-card:hover,
+      main .cap-item:hover,
+      main .sys-card:hover,
+      main .value-card:hover,
+      main .tool-item:hover,
+      main .contact-card:hover,
+      main .blog-card:hover,
+      main .related-card:hover,
+      main .tool-mini-card:hover,
+      main .audience-card:hover,
+      main .crosslink-card:hover {
         border-color: var(--accent) !important;
+        box-shadow: 0 0 0 1px rgba(0, 212, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.18);
+      }
+      main a.tool-hub-card:active,
+      main a.info-card:active,
+      main a.tool-item:active,
+      main a.related-card:active,
+      main a.blog-card:active,
+      main a.crosslink-card:active {
+        transform: translateY(0) scale(0.99);
       }
     </style>
   </head>
